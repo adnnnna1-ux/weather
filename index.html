@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الطقس</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4facfe">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(160deg, #4facfe, #00f2fe);
+    min-height: 100vh; color: #fff; padding: 20px;
+  }
+  .card {
+    background: rgba(255,255,255,0.18); backdrop-filter: blur(10px);
+    border-radius: 20px; padding: 20px; margin: 0 auto 16px;
+    max-width: 480px; text-align: center;
+  }
+  .row { display: flex; gap: 8px; }
+  input {
+    flex: 1; padding: 12px; border: none; border-radius: 12px;
+    font-size: 1rem; outline: none;
+  }
+  button {
+    padding: 10px 16px; border: none; border-radius: 12px;
+    background: #fff; color: #2b7ae0; font-size: 0.95rem; cursor: pointer;
+  }
+  .link { background: none; color: #fff; text-decoration: underline; margin-top: 10px; }
+  .result {
+    background: rgba(255,255,255,0.15); border-radius: 10px;
+    padding: 10px; margin-top: 8px; cursor: pointer; font-size: 0.95rem;
+  }
+  #results:empty { display: none; }
+  #city { font-size: 1.1rem; opacity: 0.9; }
+  #temp { font-size: 4.5rem; font-weight: 700; margin: 8px 0; }
+  #desc { font-size: 1.2rem; }
+  .details { display: flex; justify-content: space-around; margin-top: 12px; font-size: 0.95rem; flex-wrap: wrap; gap: 6px; }
+  .days { display: flex; flex-direction: column; gap: 10px; }
+  .day {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px 14px;
+  }
+  .alert { background: rgba(255, 200, 0, 0.35); font-size: 1rem; line-height: 1.6; }
+  .status { padding: 40px; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="row">
+    <input id="q" placeholder="ابحث عن مدينة..." autocomplete="off">
+    <button id="searchBtn">بحث</button>
+  </div>
+  <div id="results"></div>
+  <button id="myLoc" class="link">موقعي الحالي</button>
+</div>
+
+<div class="card alert" id="alert" style="display:none"></div>
+<div class="card" id="main"><div class="status">جارٍ تحديد موقعك...</div></div>
+<div class="card days" id="forecast" style="display:none"></div>
+
+<script>
+const WMO = {
+  0: ["صافٍ", "☀️"], 1: ["صافٍ غالباً", "🌤️"], 2: ["غائم جزئياً", "⛅"], 3: ["غائم", "☁️"],
+  45: ["ضباب", "🌫️"], 48: ["ضباب متجمد", "🌫️"],
+  51: ["رذاذ خفيف", "🌦️"], 53: ["رذاذ", "🌦️"], 55: ["رذاذ كثيف", "🌧️"],
+  61: ["مطر خفيف", "🌦️"], 63: ["مطر", "🌧️"], 65: ["مطر غزير", "🌧️"],
+  71: ["ثلج خفيف", "🌨️"], 73: ["ثلج", "❄️"], 75: ["ثلج كثيف", "❄️"],
+  80: ["زخات مطر", "🌦️"], 81: ["زخات مطر قوية", "🌧️"], 82: ["زخات عنيفة", "⛈️"],
+  95: ["عاصفة رعدية", "⛈️"], 96: ["عاصفة مع برد", "⛈️"], 99: ["عاصفة مع برد شديد", "⛈️"]
+};
+const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const RAIN_THRESHOLD = 60;
+
+const $ = id => document.getElementById(id);
+const main = $("main"), forecast = $("forecast"), alertBox = $("alert"), results = $("results");
+let current = null, lastData = null, found = [];
+
+function showStatus(msg) { main.innerHTML = `<div class="status">${msg}</div>`; }
+
+function getMyLocation() {
+  if (!navigator.geolocation) { showStatus("متصفحك لا يدعم تحديد الموقع"); return; }
+  showStatus("جارٍ تحديد موقعك...");
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      localStorage.removeItem("city");
+      loadWeather(p.coords.latitude, p.coords.longitude, "طقس موقعك الآن");
+    },
+    () => showStatus("لم نتمكن من تحديد موقعك. فعّل إذن الموقع وأعد المحاولة."),
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+
+async function searchCity() {
+  const name = $("q").value.trim();
+  if (!name) return;
+  results.innerHTML = "جارٍ البحث...";
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=ar&format=json`);
+    const d = await r.json();
+    if (!d.results) { results.innerHTML = "لا توجد نتائج"; return; }
+    found = d.results;
+    results.innerHTML = found.map((c, i) =>
+      `<div class="result" data-i="${i}">${c.name}${c.admin1 ? "، " + c.admin1 : ""}${c.country ? "، " + c.country : ""}</div>`
+    ).join("");
+  } catch (e) {
+    results.innerHTML = "تعذر البحث، تحقق من الإنترنت";
+  }
+}
+
+results.addEventListener("click", e => {
+  const el = e.target.closest(".result");
+  if (!el) return;
+  const c = found[el.dataset.i];
+  localStorage.setItem("city", JSON.stringify({ lat: c.latitude, lon: c.longitude, title: c.name }));
+  results.innerHTML = "";
+  $("q").value = "";
+  loadWeather(c.latitude, c.longitude, c.name);
+});
+
+$("searchBtn").addEventListener("click", searchCity);
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") searchCity(); });
+$("myLoc").addEventListener("click", getMyLocation);
+
+async function loadWeather(lat, lon, title) {
+  current = { lat, lon, title };
+  showStatus("جارٍ جلب الطقس...");
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+      `&hourly=precipitation_probability&timezone=auto&forecast_days=7`;
+    const res = await fetch(url);
+    const data = await res.json();
+    lastData = data;
+    const c = data.current;
+    const [desc, icon] = WMO[c.weather_code] || ["غير معروف", "🌡️"];
+    main.innerHTML = `
+      <div id="city">${title}</div>
+      <div id="temp">${Math.round(c.temperature_2m)}°</div>
+      <div style="font-size:3rem">${icon}</div>
+      <div id="desc">${desc}</div>
+      <div class="details">
+        <span>يشعر كـ ${Math.round(c.apparent_temperature)}°</span>
+        <span>الرطوبة ${c.relative_humidity_2m}%</span>
+        <span>الرياح ${Math.round(c.wind_speed_10m)} كم/س</span>
+      </div>
+      <button onclick="refresh()" style="margin-top:12px">تحديث</button>`;
+    checkRain(data);
+    renderForecast(data.daily);
+  } catch (e) {
+    showStatus("حدث خطأ أثناء جلب البيانات. تحقق من اتصال الإنترنت.");
+  }
+}
+
+function refresh() {
+  if (current) loadWeather(current.lat, current.lon, current.title);
+  else getMyLocation();
+}
+
+function renderForecast(d) {
+  forecast.style.display = "flex";
+  forecast.innerHTML = d.time.map((t, i) => {
+    const [dd, di] = WMO[d.weather_code[i]] || ["", "🌡️"];
+    const name = i === 0 ? "اليوم" : DAYS[new Date(t).getDay()];
+    return `
+      <div class="day">
+        <span>${name}</span>
+        <span>${di} ${dd}</span>
+        <span>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span>
+      </div>`;
+  }).join("");
+}
+
+function checkRain(data) {
+  const nowHour = data.current.time.slice(0, 13);
+  const start = data.hourly.time.findIndex(t => t.slice(0, 13) === nowHour);
+  if (start === -1) { alertBox.style.display = "none"; return; }
+  const maxProb = Math.max(...data.hourly.precipitation_probability.slice(start, start + 3));
+  if (maxProb < RAIN_THRESHOLD) { alertBox.style.display = "none"; return; }
+
+  let html = `☔ تنبيه: احتمال مطر ${maxProb}% خلال الساعات الثلاث القادمة. خذ مظلتك.`;
+  const canNotify = "Notification" in window;
+  if (canNotify && Notification.permission === "default") {
+    html += `<br><button onclick="askNotify()" style="margin-top:8px">فعّل تنبيهات المطر</button>`;
+  }
+  alertBox.innerHTML = html;
+  alertBox.style.display = "block";
+
+  if (canNotify && Notification.permission === "granted") {
+    const key = "rain-" + nowHour;
+    if (!localStorage.getItem(key)) {
+      new Notification("تنبيه مطر", { body: `احتمال مطر ${maxProb}% خلال الساعات القادمة` });
+      localStorage.setItem(key, "1");
+    }
+  }
+}
+
+function askNotify() {
+  Notification.requestPermission().then(() => { if (lastData) checkRain(lastData); });
+}
+
+const saved = JSON.parse(localStorage.getItem("city") || "null");
+if (saved) loadWeather(saved.lat, saved.lon, saved.title);
+else getMyLocation();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
