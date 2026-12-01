@@ -5,59 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>الطقس</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4facfe">
+<meta name="theme-color" content="#34c77b">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    background: linear-gradient(160deg, #4facfe, #00f2fe);
-    min-height: 100vh; color: #fff; padding: 16px;
+    background: linear-gradient(160deg, #eefcf3, #c9f5da);
+    min-height: 100vh; color: #1d4d33; padding: 16px;
+    overscroll-behavior-y: contain;
   }
   .card {
-    background: rgba(255,255,255,0.18); backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);
     border-radius: 20px; padding: 18px; margin: 0 auto 14px; max-width: 480px;
+    box-shadow: 0 4px 14px rgba(40,140,80,0.12);
   }
   .search { display: flex; gap: 8px; align-items: center; }
   .search input {
-    flex: 1; min-width: 0; padding: 12px; border: none; border-radius: 12px;
-    font-size: 1rem; outline: none;
+    flex: 1; min-width: 0; padding: 12px; border: 1px solid #bfe9d0; border-radius: 12px;
+    font-size: 1rem; outline: none; background: #fff; color: #1d4d33;
   }
   button {
     padding: 10px 16px; border: none; border-radius: 12px; cursor: pointer;
-    background: #fff; color: #2b7ae0; font-size: 0.95rem; white-space: nowrap;
+    background: #34c77b; color: #fff; font-size: 0.95rem; white-space: nowrap;
   }
-  .link { background: none; color: #fff; text-decoration: underline; margin-top: 10px; width: 100%; }
+  .ghost { background: #e3f7ec; color: #1d4d33; }
+  .wide { width: 100%; margin-top: 10px; }
   .result {
-    background: rgba(255,255,255,0.15); border-radius: 10px;
-    padding: 10px; margin-top: 8px; cursor: pointer; font-size: 0.95rem;
+    background: #eefcf3; border-radius: 10px; padding: 10px; margin-top: 8px;
+    cursor: pointer; font-size: 0.95rem; border: 1px solid #d6f2e0;
   }
   #results:empty { display: none; }
   .center { text-align: center; }
-  .city { font-size: 1.05rem; opacity: 0.9; }
+  .city { font-size: 1.05rem; opacity: 0.85; }
   .temp { font-size: 4.5rem; font-weight: 700; line-height: 1.1; }
   .desc { font-size: 1.2rem; }
   .icon { font-size: 3rem; }
   .stats { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-size: 0.95rem; }
   .badge {
     display: inline-block; padding: 6px 12px; border-radius: 999px;
-    font-size: 0.9rem; margin-top: 10px; background: rgba(255,255,255,0.25);
+    font-size: 0.9rem; margin-top: 10px;
   }
-  .models { font-size: 0.9rem; opacity: 0.95; margin-top: 10px; line-height: 1.8; }
-  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; text-align: right; }
+  .high { background: #d4f8e0; color: #17703f; }
+  .mid { background: #fff4c2; color: #7a5a00; }
+  .low { background: #ffd6d6; color: #9b1c1c; }
+  .models { font-size: 0.85rem; opacity: 0.9; margin-top: 10px; line-height: 1.8; }
+  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
   .row {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px 14px;
+    background: #eefcf3; border-radius: 12px; padding: 10px 14px;
     margin-bottom: 8px; font-size: 0.95rem;
   }
-  .row small { opacity: 0.85; }
-  .alert { background: rgba(255,200,0,0.35); line-height: 1.7; font-size: 1rem; }
+  .alert { background: #e0f7e9; border: 1px solid #bfe9d0; line-height: 1.7; font-size: 1rem; }
   .status { padding: 30px; font-size: 1.1rem; }
-  .high { color: #b6ffb6; }
-  .mid { color: #fff2a8; }
-  .low { color: #ffc2c2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    background: #eefcf3; border: 1px solid #bfe9d0; border-radius: 999px;
+    padding: 6px 12px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;
+    color: #1d4d33; cursor: pointer;
+  }
+  .chip b { color: #c0392b; font-size: 1rem; padding: 0 2px; }
+  #ptr {
+    position: fixed; top: 0; left: 50%; transform: translate(-50%, -60px);
+    background: #34c77b; color: #fff; border-radius: 999px; padding: 6px 14px;
+    font-size: 0.85rem; opacity: 0; transition: transform 0.15s, opacity 0.15s; z-index: 10;
+  }
 </style>
 </head>
 <body>
+
+<div id="ptr">↓ اسحب للتحديث</div>
 
 <div class="card">
   <div class="search">
@@ -65,11 +81,12 @@
     <button id="searchBtn">بحث</button>
   </div>
   <div id="results"></div>
-  <button id="myLoc" class="link">موقعي الحالي</button>
+  <button id="myLoc" class="ghost wide">موقعي (تحديث GPS)</button>
+  <div id="chips" class="chips"></div>
 </div>
 
 <div class="card alert" id="alert" style="display:none"></div>
-<div class="card" id="main"><div class="status center">جارٍ تحديد موقعك...</div></div>
+<div class="card" id="main"><div class="status center">جارٍ التحميل...</div></div>
 <div class="card" id="hourly" style="display:none"></div>
 <div class="card" id="daily" style="display:none"></div>
 
@@ -86,174 +103,93 @@ const WMO = {
 const MODELS = [
   { id: "ecmwf_ifs025", name: "ECMWF" },
   { id: "gfs_seamless", name: "GFS" },
-  { id: "icon_seamless", name: "ICON" }
+  { id: "icon_seamless", name: "ICON" },
+  { id: "meteofrance_seamless", name: "Météo-France" },
+  { id: "ukmo_seamless", name: "UKMO" }
 ];
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const RAIN_THRESHOLD = 50;
 
 const $ = id => document.getElementById(id);
-let current = null, lastTitle = "", found = [];
+let current = null, found = [];
 
-function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; }
+function median(arr) {
+  if (!arr.length) return null;
+  const s = [...arr].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
 function round(v) { return v == null ? "--" : Math.round(v); }
-
 function confidence(spread) {
-  if (spread <= 2) return ["ثقة عالية", "high"];
-  if (spread <= 4) return ["ثقة متوسطة", "mid"];
+  if (spread <= 1.5) return ["ثقة عالية", "high"];
+  if (spread <= 3) return ["ثقة متوسطة", "mid"];
   return ["ثقة منخفضة", "low"];
 }
 
-async function fetchModel(lat, lon, modelId) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m` +
-    `&models=${modelId}&timezone=auto&forecast_days=7`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error("model failed");
-  return r.json();
+/* ---------- الحفظ ---------- */
+function getPlaces() { return JSON.parse(localStorage.getItem("places") || "[]"); }
+function setPlaces(p) { localStorage.setItem("places", JSON.stringify(p)); }
+function getMyGps() { return JSON.parse(localStorage.getItem("myGps") || "null"); }
+
+function renderChips() {
+  const places = getPlaces();
+  $("chips").innerHTML = places.map((p, i) =>
+    `<span class="chip" data-i="${i}">📍 ${p.title}<b data-del="${i}">×</b></span>`
+  ).join("");
 }
 
-async function loadWeather(lat, lon, title) {
-  current = { lat, lon, title };
-  lastTitle = title;
-  $("main").innerHTML = `<div class="status center">جارٍ تحليل النماذج...</div>`;
-  try {
-    const settled = await Promise.allSettled(MODELS.map(m => fetchModel(lat, lon, m.id)));
-    const ok = settled
-      .map((s, i) => s.status === "fulfilled" ? { name: MODELS[i].name, d: s.value } : null)
-      .filter(Boolean);
-    if (!ok.length) throw new Error("no data");
-
-    const base = ok[0].d.hourly;
-    const offsetMs = ok[0].d.utc_offset_seconds * 1000;
-    const nowKey = new Date(Date.now() + offsetMs).toISOString().slice(0, 13);
-
-    // دمج الساعات من كل النماذج
-    const hours = base.time.map((t, i) => {
-      const temps = ok.map(m => m.d.hourly.temperature_2m[i]).filter(v => v != null);
-      const rains = ok.map(m => m.d.hourly.precipitation_probability[i]).filter(v => v != null);
-      const winds = ok.map(m => m.d.hourly.wind_speed_10m[i]).filter(v => v != null);
-      return {
-        t,
-        temp: avg(temps),
-        tmin: Math.min(...temps),
-        tmax: Math.max(...temps),
-        spread: Math.max(...temps) - Math.min(...temps),
-        rain: avg(rains),
-        wind: avg(winds),
-        code: base.weather_code[i],
-        feel: avg(ok.map(m => m.d.hourly.apparent_temperature[i]).filter(v => v != null)),
-        hum: avg(ok.map(m => m.d.hourly.relative_humidity_2m[i]).filter(v => v != null))
-      };
-    });
-
-    const nowIdx = hours.findIndex(h => h.t.slice(0, 13) === nowKey);
-    const idx = nowIdx === -1 ? 0 : nowIdx;
-    const now = hours[idx];
-    const [conf, cls] = confidence(now.spread);
-    const [desc, icon] = WMO[now.code] || ["غير معروف", "🌡️"];
-
-    const perModel = ok.map(m => `${m.name}: ${round(m.d.hourly.temperature_2m[idx])}°`).join(" · ");
-
-    $("main").innerHTML = `
-      <div class="center">
-        <div class="city">${title}</div>
-        <div class="temp">${round(now.temp)}°</div>
-        <div class="icon">${icon}</div>
-        <div class="desc">${desc}</div>
-        <span class="badge ${cls}">${conf} (فرق النماذج ${round(now.spread)}°)</span>
-        <div class="models">${perModel}</div>
-      </div>
-      <div class="stats">
-        <span>يشعر كـ ${round(now.feel)}°</span>
-        <span>الرطوبة ${round(now.hum)}%</span>
-        <span>الرياح ${round(now.wind)} كم/س</span>
-      </div>
-      <div class="center"><button onclick="refresh()" style="margin-top:12px">تحديث</button></div>`;
-
-    analyzeRain(hours, idx);
-    renderHourly(hours, idx);
-    renderDaily(hours);
-  } catch (e) {
-    $("main").innerHTML = `<div class="status center">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
-  }
+function savePlace() {
+  if (!current) return;
+  const places = getPlaces();
+  if (places.some(p => p.lat === current.lat && p.lon === current.lon)) return;
+  places.push({ lat: current.lat, lon: current.lon, title: current.title });
+  setPlaces(places);
+  renderChips();
+  alert("تم حفظ المكان");
 }
 
-function analyzeRain(hours, idx) {
-  const box = $("alert");
-  const next = hours.slice(idx, idx + 12);
-  const firstWet = next.find(h => h.rain >= RAIN_THRESHOLD);
-  const next3 = avg(next.slice(0, 3).map(h => h.rain));
-
-  if (!firstWet) {
-    box.style.display = "block";
-    box.innerHTML = `☀️ لا توجد مؤشرات مطر قوية خلال الـ 12 ساعة القادمة.`;
+$("chips").addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const places = getPlaces();
+    places.splice(Number(del.dataset.del), 1);
+    setPlaces(places);
+    renderChips();
     return;
   }
-  const hoursLeft = next.indexOf(firstWet);
-  const when = hoursLeft === 0 ? "الآن" : `بعد ${hoursLeft} ساعة تقريباً (${firstWet.t.slice(11, 16)})`;
-  box.style.display = "block";
-  box.innerHTML = `☔ احتمال مطر ${round(firstWet.rain)}% ${when}.<br>
-    متوسط احتمال المطر خلال 3 ساعات: ${round(next3)}%. خذ مظلتك.`;
-}
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  const p = getPlaces()[chip.dataset.i];
+  localStorage.setItem("lastPlace", JSON.stringify({ type: "city", ...p }));
+  loadWeather(p.lat, p.lon, p.title);
+});
 
-function renderHourly(hours, idx) {
-  const box = $("hourly");
-  const list = hours.slice(idx, idx + 12).map(h => {
-    const [, ic] = WMO[h.code] || ["", "🌡️"];
-    const [, cls] = confidence(h.spread);
-    return `<div class="row">
-      <span>${h.t.slice(11, 16)}</span>
-      <span>${ic} ${round(h.temp)}°</span>
-      <small class="${cls}">مطر ${round(h.rain)}%</small>
-    </div>`;
-  }).join("");
-  box.style.display = "block";
-  box.innerHTML = `<div class="section-title">الـ 12 ساعة القادمة</div>${list}`;
-}
-
-function renderDaily(hours) {
-  const groups = {};
-  hours.forEach(h => {
-    const d = h.t.slice(0, 10);
-    (groups[d] = groups[d] || []).push(h);
-  });
-  const rows = Object.keys(groups).map((d, i) => {
-    const g = groups[d];
-    const max = Math.max(...g.map(h => h.tmax));
-    const min = Math.min(...g.map(h => h.tmin));
-    const rain = Math.max(...g.map(h => h.rain));
-    const noon = g[Math.min(12, g.length - 1)];
-    const [dd, di] = WMO[noon.code] || ["", "🌡️"];
-    const [, cls] = confidence(g.reduce((s, h) => s + h.spread, 0) / g.length);
-    const name = i === 0 ? "اليوم" : DAYS[new Date(d).getDay()];
-    return `<div class="row">
-      <span>${name}</span>
-      <span>${di} ${dd}</span>
-      <span class="${cls}">${round(min)}° / ${round(max)}° · مطر ${round(rain)}%</span>
-    </div>`;
-  }).join("");
-  $("daily").style.display = "block";
-  $("daily").innerHTML = `<div class="section-title">توقعات 7 أيام</div>${rows}`;
-}
-
-function refresh() {
-  if (current) loadWeather(current.lat, current.lon, current.title);
-  else getMyLocation();
-}
-
-function getMyLocation() {
-  if (!navigator.geolocation) { $("main").innerHTML = `<div class="status center">متصفحك لا يدعم تحديد الموقع</div>`; return; }
+/* ---------- الموقع ---------- */
+// الموقع يُطلب مرة واحدة فقط، ثم يُحفظ. الزر يحدّثه عند الحاجة.
+function getMyLocation(force = false) {
+  const saved = getMyGps();
+  if (saved && !force) {
+    localStorage.setItem("lastPlace", JSON.stringify({ type: "gps", ...saved }));
+    return loadWeather(saved.lat, saved.lon, "موقعي");
+  }
+  if (!navigator.geolocation) {
+    $("main").innerHTML = `<div class="status center">متصفحك لا يدعم تحديد الموقع</div>`;
+    return;
+  }
   $("main").innerHTML = `<div class="status center">جارٍ تحديد موقعك...</div>`;
   navigator.geolocation.getCurrentPosition(
     p => {
-      localStorage.removeItem("city");
-      loadWeather(p.coords.latitude, p.coords.longitude, "طقس موقعك الآن");
+      const gps = { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) };
+      localStorage.setItem("myGps", JSON.stringify(gps));
+      localStorage.setItem("lastPlace", JSON.stringify({ type: "gps", ...gps }));
+      loadWeather(gps.lat, gps.lon, "موقعي");
     },
     () => { $("main").innerHTML = `<div class="status center">فعّل إذن الموقع وأعد المحاولة.</div>`; },
-    { enableHighAccuracy: true, timeout: 15000 }
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 }
   );
 }
 
+/* ---------- البحث ---------- */
 async function searchCity() {
   const name = $("q").value.trim();
   if (!name) return;
@@ -270,22 +206,181 @@ async function searchCity() {
     $("results").innerHTML = "تعذر البحث، تحقق من الإنترنت";
   }
 }
-
 $("results").addEventListener("click", e => {
   const el = e.target.closest(".result");
   if (!el) return;
   const c = found[el.dataset.i];
-  localStorage.setItem("city", JSON.stringify({ lat: c.latitude, lon: c.longitude, title: c.name }));
   $("results").innerHTML = "";
   $("q").value = "";
+  localStorage.setItem("lastPlace", JSON.stringify({ type: "city", lat: c.latitude, lon: c.longitude, title: c.name }));
   loadWeather(c.latitude, c.longitude, c.name);
 });
 $("searchBtn").addEventListener("click", searchCity);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") searchCity(); });
-$("myLoc").addEventListener("click", getMyLocation);
+$("myLoc").addEventListener("click", () => getMyLocation(true));
 
-const saved = JSON.parse(localStorage.getItem("city") || "null");
-if (saved) loadWeather(saved.lat, saved.lon, saved.title);
+/* ---------- جلب البيانات ---------- */
+async function fetchModel(lat, lon, modelId) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m` +
+    `&models=${modelId}&timezone=auto&forecast_days=7`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("model failed");
+  return r.json();
+}
+
+async function loadWeather(lat, lon, title) {
+  current = { lat, lon, title };
+  $("main").innerHTML = `<div class="status center">جارٍ تحليل النماذج...</div>`;
+  try {
+    const settled = await Promise.allSettled(MODELS.map(m => fetchModel(lat, lon, m.id)));
+    const ok = settled
+      .map((s, i) => s.status === "fulfilled" ? { name: MODELS[i].name, d: s.value } : null)
+      .filter(Boolean);
+    if (!ok.length) throw new Error("no data");
+
+    const base = ok[0].d.hourly;
+    const offsetMs = ok[0].d.utc_offset_seconds * 1000;
+    const nowKey = new Date(Date.now() + offsetMs).toISOString().slice(0, 13);
+
+    const hours = base.time.map((t, i) => {
+      const vals = key => ok.map(m => m.d.hourly[key][i]).filter(v => v != null);
+      const temps = vals("temperature_2m");
+      return {
+        t,
+        temp: median(temps),
+        tmin: Math.min(...temps),
+        tmax: Math.max(...temps),
+        spread: Math.max(...temps) - Math.min(...temps),
+        rain: median(vals("precipitation_probability")),
+        wind: median(vals("wind_speed_10m")),
+        code: base.weather_code[i],
+        feel: median(vals("apparent_temperature")),
+        hum: median(vals("relative_humidity_2m"))
+      };
+    });
+
+    const nowIdx = hours.findIndex(h => h.t.slice(0, 13) === nowKey);
+    const idx = nowIdx === -1 ? 0 : nowIdx;
+    const now = hours[idx];
+    const [conf, cls] = confidence(now.spread);
+    const [desc, icon] = WMO[now.code] || ["غير معروف", "🌡️"];
+    const perModel = ok.map(m => `${m.name}: ${round(m.d.hourly.temperature_2m[idx])}°`).join(" · ");
+
+    $("main").innerHTML = `
+      <div class="center">
+        <div class="city">${title}</div>
+        <div class="temp">${round(now.temp)}°</div>
+        <div class="icon">${icon}</div>
+        <div class="desc">${desc}</div>
+        <span class="badge ${cls}">${conf} (فرق النماذج ${round(now.spread)}°)</span>
+        <div class="models">${perModel}</div>
+      </div>
+      <div class="stats">
+        <span>يشعر كـ ${round(now.feel)}°</span>
+        <span>الرطوبة ${round(now.hum)}%</span>
+        <span>الرياح ${round(now.wind)} كم/س</span>
+      </div>
+      <div class="center">
+        <button onclick="refresh()" style="margin-top:12px">تحديث</button>
+        <button onclick="savePlace()" class="ghost" style="margin-top:12px">⭐ حفظ المكان</button>
+      </div>`;
+
+    analyzeRain(hours, idx);
+    renderHourly(hours, idx);
+    renderDaily(hours);
+  } catch (e) {
+    $("main").innerHTML = `<div class="status center">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
+  }
+}
+
+function analyzeRain(hours, idx) {
+  const box = $("alert");
+  const next = hours.slice(idx, idx + 12);
+  const firstWet = next.find(h => h.rain >= RAIN_THRESHOLD);
+  box.style.display = "block";
+  if (!firstWet) {
+    box.innerHTML = `☀️ لا توجد مؤشرات مطر قوية خلال الـ 12 ساعة القادمة.`;
+    return;
+  }
+  const hoursLeft = next.indexOf(firstWet);
+  const when = hoursLeft === 0 ? "الآن" : `بعد ${hoursLeft} ساعة تقريباً (${firstWet.t.slice(11, 16)})`;
+  const next3 = median(next.slice(0, 3).map(h => h.rain));
+  box.innerHTML = `☔ احتمال مطر ${round(firstWet.rain)}% ${when}.<br>
+    متوسط احتمال المطر خلال 3 ساعات: ${round(next3)}%. خذ مظلتك.`;
+}
+
+function renderHourly(hours, idx) {
+  const list = hours.slice(idx, idx + 12).map(h => {
+    const [, ic] = WMO[h.code] || ["", "🌡️"];
+    return `<div class="row">
+      <span>${h.t.slice(11, 16)}</span>
+      <span>${ic} ${round(h.temp)}°</span>
+      <small>مطر ${round(h.rain)}%</small>
+    </div>`;
+  }).join("");
+  $("hourly").style.display = "block";
+  $("hourly").innerHTML = `<div class="section-title">الـ 12 ساعة القادمة</div>${list}`;
+}
+
+function renderDaily(hours) {
+  const groups = {};
+  hours.forEach(h => { const d = h.t.slice(0, 10); (groups[d] = groups[d] || []).push(h); });
+  const rows = Object.keys(groups).map((d, i) => {
+    const g = groups[d];
+    const max = Math.max(...g.map(h => h.tmax));
+    const min = Math.min(...g.map(h => h.tmin));
+    const rain = Math.max(...g.map(h => h.rain));
+    const noon = g[Math.min(12, g.length - 1)];
+    const [dd, di] = WMO[noon.code] || ["", "🌡️"];
+    const name = i === 0 ? "اليوم" : DAYS[new Date(d).getDay()];
+    return `<div class="row">
+      <span>${name}</span>
+      <span>${di} ${dd}</span>
+      <span>${round(min)}° / ${round(max)}° · مطر ${round(rain)}%</span>
+    </div>`;
+  }).join("");
+  $("daily").style.display = "block";
+  $("daily").innerHTML = `<div class="section-title">توقعات 7 أيام</div>${rows}`;
+}
+
+function refresh() {
+  if (current) return loadWeather(current.lat, current.lon, current.title);
+  return getMyLocation();
+}
+
+/* ---------- السحب للتحديث ---------- */
+let startY = 0, pulling = false, dist = 0;
+const ptr = $("ptr");
+document.addEventListener("touchstart", e => {
+  pulling = window.scrollY === 0;
+  startY = e.touches[0].clientY;
+  dist = 0;
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!pulling) return;
+  const dy = e.touches[0].clientY - startY;
+  if (dy <= 0) return;
+  dist = Math.min(dy * 0.5, 90);
+  ptr.style.transform = `translate(-50%, ${dist}px)`;
+  ptr.style.opacity = dist > 20 ? 1 : 0;
+}, { passive: true });
+document.addEventListener("touchend", () => {
+  if (!pulling) return;
+  pulling = false;
+  if (dist >= 60) {
+    ptr.textContent = "جارٍ التحديث...";
+    refresh().finally(() => { ptr.textContent = "↓ اسحب للتحديث"; });
+  }
+  ptr.style.transform = "translate(-50%, -60px)";
+  ptr.style.opacity = 0;
+  dist = 0;
+});
+
+/* ---------- البدء ---------- */
+renderChips();
+const last = JSON.parse(localStorage.getItem("lastPlace") || "null");
+if (last) loadWeather(last.lat, last.lon, last.type === "gps" ? "موقعي" : last.title);
 else getMyLocation();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
