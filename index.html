@@ -5,147 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>الطقس</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#34c77b">
+<meta name="theme-color" content="#12b886">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --g1:#34c77b; --g2:#1fa463; --ink:#1b4a31; }
+  :root { --a1:#2ee6a6; --a2:#0fb27a; --ink:#0d3b28; --glass:rgba(255,255,255,0.88); }
   body {
     font-family: "Tajawal", system-ui, sans-serif; color: var(--ink);
     min-height: 100vh; padding: 16px; line-height: 1.6; overflow-x: hidden;
-    background: linear-gradient(170deg, #f1fdf6 0%, #d3f6e2 60%, #bdeed3 100%);
-    transition: background 1.2s ease;
+    background: linear-gradient(170deg, #5ff5c0 0%, #1fd690 55%, #10b981 100%);
+    transition: background 1.2s ease, color .6s ease;
     overscroll-behavior-y: contain;
   }
-  body.night { --ink:#eafff3; background: linear-gradient(170deg, #0f3d2b, #145c40 60%, #1d7a55); }
-  body.rainy { background: linear-gradient(170deg, #cfe9dc, #9fd3b8 60%, #7fbfa0); }
-  body.night .card { background: rgba(255,255,255,0.10); color: var(--ink); }
-  body.night .row, body.night .hcard, body.night .chip, body.night .result { background: rgba(255,255,255,0.12); border-color: transparent; color: var(--ink); }
-  body.night .search input { background: rgba(255,255,255,0.15); color: #fff; border-color: transparent; }
-  body.night .search input::placeholder { color: #cfeee0; }
-  body.night .summary, body.night .alert { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
-  body.night .ghost { background: rgba(255,255,255,0.15); color: #fff; }
+  body.cloudy { background: linear-gradient(170deg, #7fe8d0 0%, #3bc4b0 55%, #1f9e95 100%); }
+  body.rain   { background: linear-gradient(170deg, #5c8fd6 0%, #2f5fae 55%, #1c3f80 100%); --ink:#eaf4ff; --a1:#7fd3ff; --a2:#3b8fe0; }
+  body.night  { background: linear-gradient(170deg, #0b3b2c 0%, #0f5a40 60%, #137a55 100%); --ink:#eafff4; --a1:#5bf0b5; --a2:#1fbf85; }
+  body.rain .card, body.night .card { background: rgba(255,255,255,0.14); color: #fff; }
+  body.rain .row, body.rain .hcard, body.rain .tile, body.rain .chip, body.rain .result,
+  body.night .row, body.night .hcard, body.night .tile, body.night .chip, body.night .result,
+  body.rain .summary, body.night .summary, body.rain .alert, body.night .alert {
+    background: rgba(255,255,255,0.14); border-color: transparent; color: #fff;
+  }
+  body.rain .search input, body.night .search input { background: rgba(255,255,255,0.18); color: #fff; border-color: transparent; }
+  body.rain .search input::placeholder, body.night .search input::placeholder { color: #d9f7ea; }
+  body.rain .row small, body.night .row small, body.rain .tile .l, body.night .tile .l { color: #e6fff4; }
 
   .card {
     position: relative; z-index: 1;
-    background: rgba(255,255,255,0.82); backdrop-filter: blur(10px);
+    background: var(--glass); backdrop-filter: blur(10px);
     border-radius: 26px; padding: 20px; margin: 0 auto 14px; max-width: 480px;
-    box-shadow: 0 10px 30px rgba(30,120,70,0.12);
+    box-shadow: 0 12px 34px rgba(0,60,40,0.18);
     animation: rise .5s ease both;
   }
-  @keyframes rise { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform:none; } }
+  @keyframes rise { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
 
-  .brand { text-align:center; font-weight:800; font-size:1.3rem; margin-bottom:10px; letter-spacing:.5px; }
-  .brand span { color: var(--g1); }
+  .brand { text-align:center; font-weight:800; font-size:1.4rem; margin-bottom:10px; letter-spacing:.5px; color:#fff; text-shadow: 0 2px 10px rgba(0,0,0,.15); }
 
   .search { display:flex; gap:8px; align-items:center; }
   .search input {
-    flex:1; min-width:0; padding:13px 16px; border:1px solid #b9e6cb; border-radius:16px;
+    flex:1; min-width:0; padding:13px 16px; border:2px solid transparent; border-radius:16px;
     font:inherit; font-size:1.05rem; outline:none; background:#fff; color:var(--ink);
     transition: box-shadow .2s, border-color .2s;
   }
-  .search input:focus { border-color: var(--g1); box-shadow: 0 0 0 4px rgba(52,199,123,.2); }
+  .search input:focus { border-color: var(--a1); box-shadow: 0 0 0 5px rgba(46,230,166,.25); }
 
   button {
-    font:inherit; font-weight:700; font-size:1rem; border:none; cursor:pointer;
-    padding:11px 18px; border-radius:16px; color:#fff; white-space:nowrap;
-    background: linear-gradient(135deg, var(--g1), var(--g2));
-    box-shadow: 0 6px 16px rgba(31,164,99,.3);
+    font:inherit; font-weight:800; font-size:1rem; border:none; cursor:pointer;
+    padding:12px 18px; border-radius:16px; color:#fff; white-space:nowrap; position:relative; overflow:hidden;
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow: 0 8px 18px rgba(0,0,0,.18);
     transition: transform .15s, box-shadow .2s, filter .2s;
   }
-  button:hover { filter: brightness(1.05); }
-  button:active { transform: scale(.94); box-shadow: 0 2px 8px rgba(31,164,99,.3); }
-  .ghost { background: #e6f8ee; color: var(--ink); box-shadow: 0 4px 12px rgba(30,120,70,.1); }
-  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: scale(.93); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+  button::after {
+    content:""; position:absolute; width:120px; height:120px; border-radius:50%;
+    background: rgba(255,255,255,.45); transform: translate(-50%,-50%) scale(0); left:var(--x,50%); top:var(--y,50%);
+    pointer-events:none; opacity:0;
+  }
+  button.rip::after { animation: ripple .55s ease-out; }
+  @keyframes ripple { from { transform: translate(-50%,-50%) scale(0); opacity:.8; } to { transform: translate(-50%,-50%) scale(2.2); opacity:0; } }
+  .ghost { background: #ffffff; color: var(--ink); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
   .wide { width:100%; margin-top:12px; }
 
   .result {
     background:#f1fdf6; border-radius:14px; padding:11px 14px; margin-top:8px;
-    cursor:pointer; border:1px solid #d3f0de; transition: transform .15s;
+    cursor:pointer; border:1px solid #d3f0de; color:var(--ink); transition: transform .15s;
   }
   .result:active { transform: scale(.98); }
   #results:empty { display:none; }
 
   .center { text-align:center; }
-  .city { font-size:1.2rem; font-weight:700; opacity:.85; }
-  .temp { font-size:5.6rem; font-weight:800; line-height:1; margin-top:4px; }
-  .icon { font-size:4.2rem; line-height:1.2; display:inline-block; animation: float 3.2s ease-in-out infinite; }
+  .city { font-size:1.2rem; font-weight:700; opacity:.9; }
+  .temp { font-size:5.8rem; font-weight:800; line-height:1; margin-top:4px; }
+  .icon { font-size:4.4rem; line-height:1.2; display:inline-block; animation: float 3.2s ease-in-out infinite; }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  .desc { font-size:1.4rem; font-weight:700; }
-  .badge { display:inline-block; padding:6px 14px; border-radius:999px; font-size:.95rem; font-weight:700; margin-top:12px; }
-  .high { background:#d4f8e0; color:#17703f; }
-  .mid { background:#fff4c2; color:#7a5a00; }
-  .low { background:#ffd6d6; color:#9b1c1c; }
+  .desc { font-size:1.45rem; font-weight:800; }
+  .badge { display:inline-block; padding:6px 14px; border-radius:999px; font-size:.95rem; font-weight:800; margin-top:12px; }
+  .high { background:#c8f7de; color:#0e6b40; }
+  .mid  { background:#fff1b8; color:#7a5a00; }
+  .low  { background:#ffd1d1; color:#9b1c1c; }
   .models { font-size:.92rem; opacity:.9; margin-top:10px; }
+  .modelchips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px; }
+  .mc { background: rgba(0,0,0,.08); border-radius:999px; padding:3px 10px; font-size:.85rem; font-weight:700; }
 
   .summary {
-    font-size:1.1rem; font-weight:500; line-height:1.8; margin-top:16px;
-    background:#eefcf3; border-radius:18px; padding:14px 16px; border-right:4px solid var(--g1);
+    font-size:1.12rem; font-weight:500; line-height:1.9; margin-top:16px;
+    background:#eefcf3; border-radius:18px; padding:14px 16px; border-right:5px solid var(--a1);
   }
   .tiles { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:14px; }
-  .tile { background:#f1fdf6; border-radius:18px; padding:12px 6px; text-align:center; }
-  .tile .v { font-size:1.25rem; font-weight:800; }
-  .tile .l { font-size:.85rem; opacity:.75; }
+  .tile { background:#f1fdf6; border-radius:18px; padding:12px 6px; text-align:center; transition: transform .2s; }
+  .tile:active { transform: scale(.95) rotate(-1deg); }
+  .tile .v { font-size:1.3rem; font-weight:800; }
+  .tile .l { font-size:.85rem; opacity:.8; }
 
-  .alert { background:#e6f8ee; border:1px solid #bfe9d0; font-size:1.05rem; line-height:1.8; }
-  .alert .title { font-weight:800; margin-bottom:4px; }
+  .alert { background:#e6f8ee; border:1px solid #bfe9d0; font-size:1.06rem; line-height:1.85; }
+  .alert .title { font-weight:800; margin-bottom:4px; font-size:1.12rem; }
   .section-title { font-size:1.15rem; font-weight:800; margin-bottom:12px; }
 
-  .hscroll { display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
+  .hscroll { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scroll-snap-type:x mandatory; }
   .hscroll::-webkit-scrollbar { height:4px; }
-  .hscroll::-webkit-scrollbar-thumb { background:#9fdcbb; border-radius:4px; }
+  .hscroll::-webkit-scrollbar-thumb { background: var(--a1); border-radius:4px; }
   .hcard {
-    flex:0 0 auto; min-width:82px; scroll-snap-align:start; text-align:center;
-    background:#f1fdf6; border-radius:18px; padding:12px 8px;
+    flex:0 0 auto; min-width:84px; scroll-snap-align:start; text-align:center; cursor:pointer;
+    background:#f1fdf6; border-radius:18px; padding:12px 8px; transition: transform .2s, box-shadow .2s;
+    border: 2px solid transparent;
   }
+  .hcard:active { transform: scale(.94); }
+  .hcard.sel { border-color: var(--a2); box-shadow: 0 6px 16px rgba(0,0,0,.15); transform: translateY(-3px); }
   .hcard .t { font-size:.85rem; opacity:.75; }
-  .hcard .i { font-size:1.6rem; margin:4px 0; }
-  .hcard .d { font-weight:800; }
-  .hcard .r { font-size:.8rem; color:#2a7ff0; font-weight:700; }
+  .hcard .i { font-size:1.7rem; margin:4px 0; }
+  .hcard .d { font-weight:800; font-size:1.1rem; }
+  .hcard .r { font-size:.8rem; color:#1f6fd6; font-weight:700; }
+  body.rain .hcard .r { color:#bfe6ff; }
 
   .row {
     display:flex; justify-content:space-between; align-items:center; gap:8px;
     background:#f1fdf6; border-radius:16px; padding:12px 16px; margin-bottom:8px; font-size:1rem;
+    transition: transform .2s;
   }
-  .row small { color:#3b7a5a; font-weight:500; }
+  .row:active { transform: scale(.98); }
+  .row small { color:#3b7a5a; font-weight:600; }
 
   .status { padding:30px; font-size:1.15rem; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   .chip {
     background:#f1fdf6; border:1px solid #bfe9d0; border-radius:999px;
     padding:7px 14px; font-size:.98rem; display:flex; align-items:center; gap:6px;
-    cursor:pointer; transition: transform .15s;
+    cursor:pointer; transition: transform .15s; color: var(--ink);
   }
   .chip:active { transform: scale(.95); }
   .chip b { color:#c0392b; font-size:1.1rem; padding:0 2px; }
 
   #ptr {
     position:fixed; top:8px; left:50%; transform:translate(-50%, -80px);
-    background: linear-gradient(135deg, var(--g1), var(--g2)); color:#fff;
-    border-radius:999px; padding:8px 18px; font-weight:700; opacity:0;
+    background: linear-gradient(135deg, var(--a1), var(--a2)); color:#fff;
+    border-radius:999px; padding:8px 18px; font-weight:800; opacity:0;
     transition: transform .2s, opacity .2s; z-index:20;
   }
   #toast {
-    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(120px);
-    background:#1b4a31; color:#fff; padding:10px 18px; border-radius:14px;
-    transition: transform .3s; z-index:30; font-weight:700;
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(140px);
+    background:#0d3b28; color:#fff; padding:11px 20px; border-radius:16px; font-weight:700;
+    transition: transform .35s cubic-bezier(.2,1.4,.4,1); z-index:30; max-width:90%; text-align:center;
+    box-shadow: 0 10px 26px rgba(0,0,0,.3);
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
   .fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
   .drop {
-    position:absolute; top:-30px; width:2px; height:18px; border-radius:2px;
-    background: linear-gradient(transparent, rgba(255,255,255,.7));
+    position:absolute; top:-30px; width:2px; height:20px; border-radius:2px;
+    background: linear-gradient(transparent, rgba(255,255,255,.85));
     animation: fall linear infinite;
   }
   @keyframes fall { to { transform: translateY(110vh); } }
   .sun-glow {
-    position:fixed; top:-120px; left:50%; width:320px; height:320px; margin-left:-160px;
-    background: radial-gradient(circle, rgba(255,230,120,.55), transparent 70%);
-    animation: pulse 6s ease-in-out infinite; pointer-events:none; z-index:0;
+    position:fixed; top:-140px; left:50%; width:360px; height:360px; margin-left:-180px;
+    background: radial-gradient(circle, rgba(255,240,140,.7), transparent 70%);
+    animation: pulse 6s ease-in-out infinite; pointer-events:none; z-index:0; display:none;
   }
+  body.sunny .sun-glow { display:block; }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 </style>
 </head>
@@ -153,6 +174,7 @@
 
 <div id="ptr">↓ اسحب للتحديث</div>
 <div id="fx" class="fx"></div>
+<div class="sun-glow"></div>
 <div id="toast"></div>
 
 <div class="brand">☀️ الطقس <span>Pro</span></div>
@@ -198,18 +220,14 @@ const MODELS = [
   { id: "metno_seamless", name: "MET Norway" }
 ];
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const RAIN_THRESHOLD = 50;
 const EVAL_TTL = 6 * 3600 * 1000;
+const REFRESH_EVERY = 15 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
-let current = null, found = [];
+let current = null, found = [], lastHours = null, lastIdx = 0;
 
+/* ---------- أدوات ---------- */
 function round(v) { return v == null ? "--" : Math.round(v); }
-function confidence(spread) {
-  if (spread <= 1.5) return ["ثقة عالية: النماذج متفقة", "high"];
-  if (spread <= 3) return ["ثقة متوسطة: بعض الاختلاف", "mid"];
-  return ["ثقة منخفضة: النماذج مختلفة", "low"];
-}
 function median(arr) {
   if (!arr.length) return null;
   const s = [...arr].sort((a, b) => a - b);
@@ -221,23 +239,53 @@ function wmean(pairs) {
   const tw = v.reduce((a, p) => a + p[1], 0);
   return v.length && tw > 0 ? v.reduce((a, p) => a + p[0] * p[1], 0) / tw : null;
 }
+function modeOf(arr) {
+  const c = {};
+  arr.forEach(v => { if (v != null) c[v] = (c[v] || 0) + 1; });
+  let best = null, n = -1;
+  for (const k in c) if (c[k] > n) { n = c[k]; best = Number(k); }
+  return best;
+}
+function isRainCode(c) { return c >= 51 && c <= 99; }
+function confidence(spread) {
+  if (spread <= 1.5) return ["ثقة عالية: النماذج متفقة", "high"];
+  if (spread <= 3) return ["ثقة متوسطة: بعض الاختلاف", "mid"];
+  return ["ثقة منخفضة: النماذج مختلفة", "low"];
+}
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1800);
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200);
 }
+function buzz(ms = 12) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-/* ---------- الخلفية والتأثيرات ---------- */
+// تأثير موجة عند الضغط على أي زر
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty("--x", (e.clientX - r.left) + "px");
+  b.style.setProperty("--y", (e.clientY - r.top) + "px");
+  b.classList.remove("rip"); void b.offsetWidth; b.classList.add("rip");
+  buzz();
+});
+
+/* ---------- الحالة والخلفية ---------- */
 function applyMood(code, isNight) {
-  document.body.classList.toggle("night", !!isNight);
-  document.body.classList.toggle("rainy", code >= 51 && code <= 99 && !isNight);
+  const b = document.body;
+  b.classList.remove("cloudy", "rain", "night", "sunny");
+  if (isNight) b.classList.add("night");
+  else if (isRainCode(code)) b.classList.add("rain");
+  else if (code >= 2) b.classList.add("cloudy");
+  else b.classList.add("sunny");
+
   const fx = $("fx");
   fx.innerHTML = "";
-  if (code >= 51 && code <= 99) {
-    for (let i = 0; i < 28; i++) {
+  if (isRainCode(code) && !isNight) {
+    for (let i = 0; i < 34; i++) {
       const d = document.createElement("span");
       d.className = "drop";
       d.style.left = Math.random() * 100 + "%";
-      d.style.animationDuration = (0.9 + Math.random() * 0.9) + "s";
+      d.style.animationDuration = (0.8 + Math.random() * 0.8) + "s";
       d.style.animationDelay = (-Math.random() * 2) + "s";
       fx.appendChild(d);
     }
@@ -404,7 +452,7 @@ function renderEval(scores) {
 /* ---------- جلب البيانات ---------- */
 async function fetchModel(lat, lon, modelId) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&current=temperature_2m,weather_code` +
+    `&current=temperature_2m` +
     `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m` +
     `&models=${modelId}&timezone=auto&forecast_days=7`;
   const r = await fetch(url);
@@ -432,15 +480,19 @@ async function loadWeather(lat, lon, title) {
       const pairs = key => ok.map(m => [m.d.hourly[key]?.[i], weightFor(m.id, scores)]);
       const tp = pairs("temperature_2m");
       const temps = tp.map(p => p[0]).filter(v => v != null);
+      const probs = ok.map(m => m.d.hourly.precipitation_probability?.[i]).filter(v => v != null);
+      const codes = ok.map(m => m.d.hourly.weather_code?.[i]);
+      const rainVotes = probs.filter(p => p >= 50).length;
       return {
         t,
         temp: wmean(tp),
-        tmin: Math.min(...temps),
-        tmax: Math.max(...temps),
-        spread: Math.max(...temps) - Math.min(...temps),
-        rain: wmean(pairs("precipitation_probability")),
+        tmin: temps.length ? Math.min(...temps) : null,
+        tmax: temps.length ? Math.max(...temps) : null,
+        spread: temps.length ? Math.max(...temps) - Math.min(...temps) : 0,
+        rain: median(probs),
+        rainShare: probs.length ? rainVotes / probs.length : 0,
         wind: wmean(pairs("wind_speed_10m")),
-        code: base.weather_code[i],
+        code: modeOf(codes) ?? base.weather_code[i],
         feel: wmean(pairs("apparent_temperature")),
         hum: wmean(pairs("relative_humidity_2m"))
       };
@@ -449,25 +501,27 @@ async function loadWeather(lat, lon, title) {
     const nowIdx = hours.findIndex(h => h.t.slice(0, 13) === nowKey);
     const idx = nowIdx === -1 ? 0 : nowIdx;
 
-    // تصحيح بالرصد الفعلي: الفرق بين الحرارة المرصودة والمتوقعة يُطبّق على الساعات القريبة ويتلاشى مع الوقت
+    // تصحيح بالرصد الفعلي يتلاشى مع الوقت
     const obs = ok[0].d.current;
     if (obs && obs.temperature_2m != null && hours[idx].temp != null) {
       const delta = obs.temperature_2m - hours[idx].temp;
-      hours = hours.map((h, k) => k < idx ? h : {
-        ...h, temp: h.temp + delta * Math.exp(-(k - idx) / 6),
-        tmin: h.tmin + delta * Math.exp(-(k - idx) / 6),
-        tmax: h.tmax + delta * Math.exp(-(k - idx) / 6)
+      hours = hours.map((h, k) => {
+        if (k < idx) return h;
+        const f = delta * Math.exp(-(k - idx) / 6);
+        return { ...h, temp: h.temp + f, tmin: h.tmin + f, tmax: h.tmax + f };
       });
     }
 
+    // حالة الجو الحالية: لا تُعرض "مطر" إلا إذا اتفقت أغلبية النماذج
     const now = hours[idx];
+    const shownCode = displayCode(now);
     const isNight = new Date(now.t).getHours() >= 18 || new Date(now.t).getHours() < 6;
-    const currentCode = obs?.weather_code ?? now.code;
     const [conf, cls] = confidence(now.spread);
-    const [desc, icon] = WMO[currentCode] || ["غير معروف", "🌡️"];
-    const perModel = ok.map(m => `${m.name}: ${round(m.d.hourly.temperature_2m[idx])}°`).join(" · ");
+    const [desc, icon] = WMO[shownCode] || ["غير معروف", "🌡️"];
 
-    applyMood(currentCode, isNight);
+    applyMood(shownCode, isNight);
+
+    const chips = ok.map(m => `<span class="mc">${m.name} ${round(m.d.hourly.temperature_2m[idx])}°</span>`).join("");
 
     $("main").innerHTML = `
       <div class="center">
@@ -476,7 +530,8 @@ async function loadWeather(lat, lon, title) {
         <div class="icon">${icon}</div>
         <div class="desc">${desc}</div>
         <span class="badge ${cls}">${conf}</span>
-        <div class="models">فرق النماذج ${round(now.spread)}° · ${perModel}</div>
+        <div class="models">فرق النماذج ${round(now.spread)}°</div>
+        <div class="modelchips">${chips}</div>
       </div>
       <div class="summary" id="summary"></div>
       <div class="tiles">
@@ -487,23 +542,34 @@ async function loadWeather(lat, lon, title) {
       <div class="actions">
         <button onclick="refresh()">🔄 تحديث</button>
         <button onclick="savePlace()" class="ghost">⭐ حفظ المكان</button>
+        <button onclick="enableNotify()" class="ghost">🔔 إشعارات المطر</button>
       </div>`;
 
-    $("summary").innerHTML = buildSummary(hours, idx, currentCode);
-    analyzeRain(hours, idx, currentCode);
+    $("summary").innerHTML = buildSummary(hours, idx, shownCode);
+    analyzeRain(hours, idx, shownCode);
     renderHourly(hours, idx);
     renderDaily(hours);
     renderEval(scores);
+
+    lastHours = hours; lastIdx = idx;
+    current.key = `${lat},${lon}`;
+    checkRainNotify(hours, idx, title);
   } catch (e) {
     $("main").innerHTML = `<div class="status center">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
   }
+}
+
+// الكود المعروض: إن لم تتفق النماذج على المطر، يُعرض "غائم" بدلاً منه
+function displayCode(h) {
+  if (isRainCode(h.code) && h.rainShare < 0.4) return h.rainShare >= 0.2 ? 2 : 3;
+  return h.code;
 }
 
 /* ---------- الخلاصة ---------- */
 function buildSummary(hours, idx, code) {
   const now = hours[idx];
   const next = hours.slice(idx, idx + 12);
-  const wetSoon = next.some(h => h.rain >= RAIN_THRESHOLD);
+  const strongWet = next.some(h => h.rainShare >= 0.6);
   const [desc] = WMO[code] || ["الطقس"];
   const later = hours[Math.min(idx + 6, hours.length - 1)];
   const diff = round(later.temp - now.temp);
@@ -511,7 +577,7 @@ function buildSummary(hours, idx, code) {
   if (diff >= 3) trend = `ومن المتوقع أن ترتفع الحرارة إلى ${round(later.temp)}° خلال 6 ساعات.`;
   else if (diff <= -3) trend = `ومن المتوقع أن تنخفض الحرارة إلى ${round(later.temp)}° خلال 6 ساعات.`;
   else trend = `والحرارة ثابتة تقريباً خلال الساعات الست القادمة.`;
-  const rainPart = wetSoon ? "وهناك احتمال مطر خلال الساعات القادمة." : "ولا يتوقع مطر قوي خلال الساعات القادمة.";
+  const rainPart = strongWet ? "وأغلب النماذج تتوقع مطراً خلال الساعات القادمة." : "ولا تتفق النماذج على مطر قوي خلال الساعات القادمة.";
   return `الجو الآن ${desc} وحرارته ${round(now.temp)}°. ${rainPart} ${trend}`;
 }
 
@@ -519,102 +585,13 @@ function buildSummary(hours, idx, code) {
 function analyzeRain(hours, idx, code) {
   const box = $("alert");
   const next = hours.slice(idx, idx + 12);
-  const nowRainy = code >= 51 && code <= 99;
   let nowLine;
-  if (nowRainy) nowLine = "🌧️ الطقس الآن ممطر.";
+  if (isRainCode(code)) nowLine = "🌧️ الطقس الآن ممطر.";
   else if (code <= 1) nowLine = "☀️ الطقس الآن صافٍ.";
   else nowLine = `🌤️ الطقس الآن: ${(WMO[code] || ["غائم"])[0]}.`;
 
-  const firstWet = next.find(h => h.rain >= RAIN_THRESHOLD);
   box.style.display = "block";
-  if (!firstWet) {
-    box.innerHTML = `<div class="title">${nowLine}</div>لا توجد مؤشرات مطر قوية خلال الـ 12 ساعة القادمة.`;
-    return;
-  }
-  const hoursLeft = next.indexOf(firstWet);
-  if (hoursLeft === 0) {
-    box.innerHTML = `<div class="title">${nowLine}</div>☔ احتمال مطر ${round(firstWet.rain)}% في هذه الساعة. خذ مظلتك.`;
-    return;
-  }
-  box.innerHTML = `<div class="title">${nowLine}</div>☔ المطر متوقع بعد ${hoursLeft} ساعة تقريباً (${firstWet.t.slice(11, 16)})، باحتمال ${round(firstWet.rain)}%.`;
-}
+  const strong = next.find(h => h.rainShare >= 0.6);
+  const mid = next.find(h => h.rainShare >= 0.4 && h.rainShare < 0.6);
 
-/* ---------- الساعات والأيام ---------- */
-function renderHourly(hours, idx) {
-  const cards = hours.slice(idx, idx + 24).map((h, k) => {
-    const [, ic] = WMO[h.code] || ["", "🌡️"];
-    return `<div class="hcard">
-      <div class="t">${k === 0 ? "الآن" : h.t.slice(11, 16)}</div>
-      <div class="i">${ic}</div>
-      <div class="d">${round(h.temp)}°</div>
-      <div class="r">💧${round(h.rain)}%</div>
-    </div>`;
-  }).join("");
-  $("hourly").style.display = "block";
-  $("hourly").innerHTML = `<div class="section-title">⏱️ الساعات القادمة</div><div class="hscroll">${cards}</div>`;
-}
-
-function renderDaily(hours) {
-  const groups = {};
-  hours.forEach(h => { const d = h.t.slice(0, 10); (groups[d] = groups[d] || []).push(h); });
-  const rows = Object.keys(groups).map((d, i) => {
-    const g = groups[d];
-    const max = Math.max(...g.map(h => h.tmax));
-    const min = Math.min(...g.map(h => h.tmin));
-    const rain = Math.max(...g.map(h => h.rain));
-    const noon = g[Math.min(12, g.length - 1)];
-    const [dd, di] = WMO[noon.code] || ["", "🌡️"];
-    const name = i === 0 ? "اليوم" : DAYS[new Date(d).getDay()];
-    return `<div class="row">
-      <span>${name}</span>
-      <span>${di} ${dd}</span>
-      <span>${round(min)}° / ${round(max)}° <small>· 💧${round(rain)}%</small></span>
-    </div>`;
-  }).join("");
-  $("daily").style.display = "block";
-  $("daily").innerHTML = `<div class="section-title">📅 توقعات 7 أيام</div>${rows}`;
-}
-
-function refresh() {
-  if (current) return loadWeather(current.lat, current.lon, current.title);
-  return getMyLocation();
-}
-
-/* ---------- السحب للتحديث ---------- */
-let startY = 0, pulling = false, dist = 0;
-const ptr = $("ptr");
-document.addEventListener("touchstart", e => {
-  pulling = window.scrollY === 0;
-  startY = e.touches[0].clientY;
-  dist = 0;
-}, { passive: true });
-document.addEventListener("touchmove", e => {
-  if (!pulling) return;
-  const dy = e.touches[0].clientY - startY;
-  if (dy <= 0) return;
-  dist = Math.min(dy * 0.5, 90);
-  ptr.style.transform = `translate(-50%, ${dist}px)`;
-  ptr.style.opacity = dist > 20 ? 1 : 0;
-}, { passive: true });
-document.addEventListener("touchend", () => {
-  if (!pulling) return;
-  pulling = false;
-  if (dist >= 60) {
-    ptr.textContent = "جارٍ التحديث...";
-    refresh().finally(() => { ptr.textContent = "↓ اسحب للتحديث"; });
-  }
-  ptr.style.transform = "translate(-50%, -80px)";
-  ptr.style.opacity = 0;
-  dist = 0;
-});
-
-/* ---------- البدء ---------- */
-renderChips();
-const last = JSON.parse(localStorage.getItem("lastPlace") || "null");
-if (last) loadWeather(last.lat, last.lon, last.type === "gps" ? "موقعي" : last.title);
-else getMyLocation();
-
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-</script>
-</body>
-</html>
+  if (stro
