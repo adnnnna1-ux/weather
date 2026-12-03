@@ -18,31 +18,18 @@ body {
 }
 .wrap { max-width: 520px; margin: 0 auto; }
 
-/* ---------- البحث والموقع ---------- */
-.searchbar {
-  background: #fff; border: 1px solid #dadce0; border-radius: 28px; padding: 10px 16px;
-  display: flex; gap: 10px; align-items: center; margin: 4px 0 14px;
-}
+.searchbar { background: #fff; border: 1px solid #dadce0; border-radius: 28px; padding: 10px 16px; display: flex; gap: 10px; align-items: center; margin: 4px 0 14px; }
 .searchbar input { flex: 1; border: none; outline: none; font: inherit; font-size: 1.05rem; background: transparent; color: #202124; }
-.searchbar button { background: none; border: none; font-size: 1.2rem; padding: 4px; cursor: pointer; color: #5f6368; box-shadow: none; }
+.searchbar button { background: none; border: none; font-size: 1.2rem; padding: 4px; cursor: pointer; box-shadow: none; }
 .tools { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.tools button {
-  font: inherit; font-weight: 700; font-size: .9rem; border: 1px solid #dadce0; background: #fff;
-  color: #1a73e8; border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: none;
-}
+.tools button { font: inherit; font-weight: 700; font-size: .9rem; border: 1px solid #dadce0; background: #fff; color: #1a73e8; border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .chip { background: #fff; border: 1px solid #dadce0; border-radius: 999px; padding: 6px 12px; font-size: .92rem; cursor: pointer; display: flex; gap: 6px; align-items: center; }
 .chip b { color: #d93025; }
 #results:empty { display: none; }
 .result { background: #fff; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; }
 
-/* ---------- البطاقة الرئيسية (مطابقة للتصميم) ---------- */
-.card {
-  background: #fff; border-radius: 28px; padding: 18px 18px 14px; margin-bottom: 14px;
-  box-shadow: 0 1px 3px rgba(60,64,67,.12), 0 1px 2px rgba(60,64,67,.08);
-  position: relative; overflow: hidden;
-}
-.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.card { background: #fff; border-radius: 28px; padding: 18px 18px 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(60,64,67,.12); position: relative; overflow: hidden; }
 .hero-date { font-size: 1.05rem; font-weight: 700; color: #3c4043; }
 .hero-cond { font-size: 1.05rem; color: #5f6368; margin-top: 4px; }
 .hero-main { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
@@ -55,50 +42,49 @@ body {
 .mid { background: #fef7e0; color: #b06000; }
 .low { background: #fce8e6; color: #c5221f; }
 
-/* شريط الساعات */
 .hours { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; scroll-snap-type: x mandatory; }
 .hours::-webkit-scrollbar { display: none; }
 .hr { flex: 0 0 56px; text-align: center; scroll-snap-align: start; cursor: pointer; padding: 6px 0; border-radius: 14px; transition: background .2s; }
 .hr.sel { background: #e8f0fe; }
 .hr .t { font-size: .88rem; color: #3c4043; margin-bottom: 6px; }
-.hr .t2 { font-size: .8rem; color: #5f6368; margin-top: 4px; }
 .hr .i { font-size: 1.6rem; }
 .hr .d { font-size: 1.05rem; color: #202124; font-weight: 500; }
 .hr .p { font-size: .75rem; color: #1a73e8; font-weight: 700; }
 .hdetail { font-size: .9rem; color: #3c4043; text-align: center; min-height: 20px; margin-top: 4px; }
 
-/* المشهد الحي أسفل البطاقة */
-.scene { position: relative; height: 150px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; }
+/* ---------- المشهد الحي ---------- */
+.scene { position: relative; height: 170px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; perspective: 600px; }
 .scene-sky { position: absolute; inset: 0; transition: background 1.5s ease; }
-.scene-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(#86c96a, #5aa84b); }
-.scene-hill { position: absolute; bottom: 40px; left: -10%; width: 120%; height: 70px; border-radius: 50% 50% 0 0; background: #6fbe5f; }
-.scene-lake { position: absolute; bottom: 22px; left: 30%; width: 50%; height: 14px; border-radius: 50%; background: #7cc7e8; opacity: .85; }
-.sun-s {
-  position: absolute; top: 14px; right: 40px; width: 62px; height: 62px; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff7c2, #ffd23f 60%, #ffb020);
-  box-shadow: 0 0 40px 14px rgba(255,220,90,.5); animation: pulse 5s ease-in-out infinite; transition: opacity 1s;
-}
-.sun-s::before {
-  content: ""; position: absolute; inset: -22px; border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255,230,120,.5) 0 4deg, transparent 4deg 16deg);
-  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%);
-  animation: spin 30s linear infinite;
-}
-@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-.moon-s {
-  position: absolute; top: 14px; right: 40px; width: 52px; height: 52px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fffef4, #eee3b5 60%, #cfc08a);
-  box-shadow: 0 0 36px 10px rgba(230,240,255,.35); display: none;
-}
+.ground { position: absolute; left: -10%; right: -10%; bottom: -20px; height: 70px; border-radius: 50% 50% 0 0; background: radial-gradient(ellipse at 50% 0%, #9be07a, #5fae4a 60%, #3f8f3a); box-shadow: inset 0 8px 16px rgba(255,255,255,.15); }
+
+/* الشمس ثلاثية الأبعاد */
+.sun3d { position: absolute; top: 8px; right: 30px; width: 110px; height: 110px; transform-style: preserve-3d; animation: sunTilt 9s ease-in-out infinite; }
+@keyframes sunTilt { 0%,100% { transform: rotateX(-8deg) rotateY(-10deg); } 50% { transform: rotateX(8deg) rotateY(10deg); } }
+.sun3d .halo { position: absolute; inset: -60px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,170,.75) 0%, rgba(255,220,110,.25) 40%, transparent 68%); animation: haloPulse 5s ease-in-out infinite; }
+@keyframes haloPulse { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.12); opacity: 1; } }
+.sun3d .rays { position: absolute; inset: -46px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,236,150,.85) 0deg 3deg, transparent 3deg 15deg); -webkit-mask: radial-gradient(circle, transparent 42%, #000 46%, #000 62%, transparent 72%); mask: radial-gradient(circle, transparent 42%, #000 46%, #000 62%, transparent 72%); animation: raySpin 36s linear infinite; filter: blur(.4px); }
+@keyframes raySpin { to { transform: rotate(360deg); } }
+.sun3d .ball { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #ffe27a 30%, #ffc233 62%, #f49a12 88%, #d9760a 100%); box-shadow: inset -10px -12px 22px rgba(190,90,0,.35), inset 6px 6px 14px rgba(255,255,255,.55), 0 0 40px 14px rgba(255,200,70,.55); }
+.sun3d .ball::after { content: ""; position: absolute; left: 18%; top: 14%; width: 28%; height: 18%; border-radius: 50%; background: rgba(255,255,255,.7); filter: blur(3px); transform: rotate(-25deg); }
+
+/* القمر والنجوم */
+.moon3d { position: absolute; top: 14px; right: 36px; width: 74px; height: 74px; border-radius: 50%; display: none; background: radial-gradient(circle at 34% 30%, #ffffff, #efe8c8 55%, #c9bd8c 100%); box-shadow: 0 0 30px 10px rgba(220,235,255,.35), inset -6px -8px 14px rgba(120,100,50,.25); }
+.moon3d::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 40%, rgba(150,130,80,.3) 0 6px, transparent 7px), radial-gradient(circle at 62% 62%, rgba(150,130,80,.25) 0 9px, transparent 10px); }
 .star-s { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: tw ease-in-out infinite; }
 @keyframes tw { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
-.cloud-s { position: absolute; width: 110px; height: auto; fill: #fff; opacity: .95; will-change: transform; }
-.tree-s { position: absolute; bottom: 36px; transform-origin: 50% 100%; }
-.tree-s .trunk { fill: #7a5530; }
-.tree-s .crown { fill: #2f9e5a; }
+
+/* السحب */
+.cloud-s { position: absolute; width: 120px; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0,0,0,.08)); }
+.cloud-s svg { width: 100%; height: auto; display: block; }
+
+/* الأشجار ثلاثية الأبعاد */
+.tree3d { position: absolute; bottom: 44px; width: 60px; height: 96px; transform-origin: 50% 100%; }
+.tree3d svg { width: 100%; height: 100%; overflow: visible; }
+.tree-shadow { position: absolute; bottom: 36px; width: 56px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,40,0,.35), transparent 70%); }
+
+/* المطر والبرق والأوراق */
 .rain-s { position: absolute; top: -20px; width: 1.5px; background: linear-gradient(transparent, rgba(190,220,255,.9)); border-radius: 2px; animation: rfall linear infinite; }
-@keyframes rfall { to { transform: translateY(170px); } }
+@keyframes rfall { to { transform: translateY(190px); } }
 .leaf-s { position: absolute; top: -10px; font-size: 13px; animation: lfly linear infinite; pointer-events: none; }
 @keyframes lfly { to { transform: translate(120vw, 180px) rotate(540deg); } }
 .bolt-s { position: absolute; top: 0; left: 50%; font-size: 40px; opacity: 0; filter: drop-shadow(0 0 8px #fff); }
@@ -108,27 +94,20 @@ body {
 /* ---------- بطاقات الأيام ---------- */
 .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; }
 .days::-webkit-scrollbar { display: none; }
-.day {
-  flex: 0 0 96px; background: #fff; border: 1px solid #dadce0; border-radius: 18px; padding: 12px 6px;
-  text-align: center; scroll-snap-align: start; cursor: pointer; transition: border-color .2s;
-}
+.day { flex: 0 0 96px; background: #fff; border: 1px solid #dadce0; border-radius: 18px; padding: 12px 6px; text-align: center; scroll-snap-align: start; cursor: pointer; }
 .day.sel { border: 2px solid #202124; }
 .day .n { font-size: .95rem; color: #3c4043; font-weight: 700; }
 .day .i { font-size: 1.8rem; margin: 6px 0; }
 .day .t { font-size: .92rem; color: #202124; direction: ltr; }
 .day .p { font-size: .75rem; color: #1a73e8; font-weight: 700; margin-top: 4px; }
 
-/* ---------- التفاصيل: أمطار ورياح ورطوبة ---------- */
-.metric {
-  display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 22px; padding: 12px 16px; margin-bottom: 10px;
-  box-shadow: 0 1px 2px rgba(60,64,67,.08);
-}
+.metric { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 22px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(60,64,67,.08); cursor: pointer; }
 .metric .mi { width: 56px; height: 56px; border-radius: 16px; background: #eef3fd; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
 .metric .mt { flex: 1; font-size: 1.05rem; color: #202124; }
 .metric .mt small { display: block; color: #5f6368; font-size: .85rem; }
 .metric .mv { font-size: 1.15rem; font-weight: 700; direction: ltr; }
+.metric .more { display: none; width: 100%; font-size: .9rem; color: #3c4043; margin-top: 6px; line-height: 1.7; }
 .metric.open .more { display: block; }
-.more { display: none; width: 100%; font-size: .9rem; color: #3c4043; margin-top: 6px; line-height: 1.7; }
 
 .models-box { background: #fff; border-radius: 22px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(60,64,67,.08); }
 .models-box .title { font-weight: 700; margin-bottom: 8px; }
@@ -137,6 +116,7 @@ body {
 .note { font-size: .82rem; color: #5f6368; margin-top: 8px; }
 .status { padding: 30px; text-align: center; color: #5f6368; }
 
+button { font: inherit; font-weight: 800; border: none; cursor: pointer; }
 #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(140px); background: #202124; color: #fff; padding: 10px 18px; border-radius: 14px; font-weight: 700; transition: transform .3s; z-index: 30; max-width: 90%; text-align: center; }
 #toast.show { transform: translateX(-50%) translateY(0); }
 #ptr { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -80px); background: #1a73e8; color: #fff; border-radius: 999px; padding: 7px 16px; font-weight: 700; opacity: 0; transition: transform .2s, opacity .2s; z-index: 20; }
@@ -147,8 +127,24 @@ body {
 </style>
 </head>
 <body>
-<div id="ptr">↓ اسحب للتحديث</div>
-<div id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gTrunk" x1="0" x2="1">
+      <stop offset="0" stop-color="#4a2f18"/><stop offset=".5" stop-color="#8a5a2e"/><stop offset="1" stop-color="#4a2f18"/>
+    </linearGradient>
+    <radialGradient id="gLeaf" cx=".38" cy=".32" r=".75">
+      <stop offset="0" stop-color="#b8f29a"/><stop offset=".45" stop-color="#4fc26a"/><stop offset="1" stop-color="#1e7a3f"/>
+    </radialGradient>
+    <radialGradient id="gLeafDark" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#8fdc7a"/><stop offset=".5" stop-color="#2f9c52"/><stop offset="1" stop-color="#14592c"/>
+    </radialGradient>
+    <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8f1"/>
+    </linearGradient>
+    <symbol id="cl" viewBox="0 0 200 100"><path d="M40 80 Q10 80 18 55 Q24 35 52 40 Q62 12 98 22 Q128 6 146 36 Q184 34 182 62 Q184 80 150 80 Z"/></symbol>
+  </defs>
+</svg>
 
 <div class="wrap">
   <div class="searchbar">
@@ -172,6 +168,9 @@ body {
   <div id="metrics" style="display:none"></div>
   <div class="models-box" id="details" style="display:none"></div>
 </div>
+
+<div id="ptr">↓ اسحب للتحديث</div>
+<div id="toast"></div>
 
 <script>
 const WMO = {
@@ -197,7 +196,7 @@ const REFRESH_EVERY = 15 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-let current = null, found = [], lastHours = null, lastDays = null, selDay = 0, soundOn = false, audioCtx = null, audioNode = null;
+let current = null, found = [], lastHours = null, lastDays = null, selDay = 0, soundOn = false, audioNode = null, audioCtx = null;
 
 /* ---------- أدوات ---------- */
 function round(v) { return v == null ? "--" : Math.round(v); }
@@ -233,52 +232,77 @@ function toast(msg) {
 function buzz(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
 /* ---------- المشهد الحي ---------- */
-const scene = { el: null, key: "", clouds: [], trees: [], rainTimer: null, leafTimer: null, boltTimer: null, windLevel: 0 };
+const scene = { key: "", clouds: [], trees: [], boltTimer: null, windLevel: 0 };
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function treeSVG(i) {
+  const dark = i % 2 === 1;
+  const crown = dark ? "url(#gLeafDark)" : "url(#gLeaf)";
+  return `<svg viewBox="0 0 60 96">
+    <ellipse cx="30" cy="92" rx="18" ry="4" fill="rgba(0,40,0,.25)"/>
+    <rect x="25" y="52" width="10" height="40" rx="3" fill="url(#gTrunk)"/>
+    <path d="M30 60 L22 48 M30 66 L38 54" stroke="#5a3a1e" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="30" cy="34" r="22" fill="${crown}"/>
+    <circle cx="20" cy="46" r="15" fill="${crown}"/>
+    <circle cx="40" cy="46" r="15" fill="${crown}"/>
+    <circle cx="30" cy="22" r="14" fill="${crown}"/>
+    <ellipse cx="24" cy="22" rx="7" ry="4" fill="rgba(255,255,255,.35)"/>
+    <ellipse cx="34" cy="36" rx="4" ry="2.5" fill="rgba(255,255,255,.2)"/>
+    <path d="M10 56 Q30 68 50 56" fill="none" stroke="rgba(0,60,20,.18)" stroke-width="6"/>
+  </svg>`;
+}
 
 function buildScene(s) {
-  const key = [s.kind, s.wind > .5, s.cloudCount].join("|");
-  if (key === scene.key) return;   // لا نعيد البناء إذا لم تتغير الحالة
+  const key = [s.kind, s.thunder, s.cloudCount, s.cloudColor].join("|");
+  if (key === scene.key) return;
   scene.key = key;
   const host = $("sceneHost");
   host.innerHTML = "";
+
   const sky = document.createElement("div"); sky.className = "scene-sky"; sky.style.background = s.sky; host.appendChild(sky);
 
-  const sun = document.createElement("div"); sun.className = "sun-s"; sun.style.display = s.sun ? "block" : "none"; host.appendChild(sun);
-  const moon = document.createElement("div"); moon.className = "moon-s"; moon.style.display = s.night ? "block" : "none"; host.appendChild(moon);
-
-  if (s.night) for (let i = 0; i < 26; i++) {
-    const st = document.createElement("span"); st.className = "star-s";
-    st.style.left = rnd(0, 100) + "%"; st.style.top = rnd(0, 70) + "%";
-    st.style.animationDuration = rnd(2, 5) + "s"; st.style.animationDelay = -rnd(0, 5) + "s";
-    host.appendChild(st);
+  if (s.sun) {
+    host.insertAdjacentHTML("beforeend", `<div class="sun3d"><div class="halo"></div><div class="rays"></div><div class="ball"></div></div>`);
+  }
+  if (s.night) {
+    host.insertAdjacentHTML("beforeend", `<div class="moon3d"></div>`);
+    for (let i = 0; i < 26; i++) {
+      const st = document.createElement("span"); st.className = "star-s";
+      st.style.left = rnd(0, 100) + "%"; st.style.top = rnd(0, 70) + "%";
+      st.style.animationDuration = rnd(2, 5) + "s"; st.style.animationDelay = -rnd(0, 5) + "s";
+      host.appendChild(st);
+    }
   }
 
   scene.clouds = [];
   for (let i = 0; i < s.cloudCount; i++) {
     const c = document.createElement("div");
     c.className = "cloud-s";
-    c.innerHTML = `<svg viewBox="0 0 200 100" style="width:100%;height:auto"><path fill="${s.cloudColor}" d="M40 80 Q10 80 18 55 Q24 35 52 40 Q62 12 98 22 Q128 6 146 36 Q184 34 182 62 Q184 80 150 80 Z"/></svg>`;
-    c.style.top = (6 + rnd(0, 40)) + "px";
-    c.style.opacity = (0.55 + rnd(0, .4)).toFixed(2);
+    c.innerHTML = `<svg viewBox="0 0 200 100"><use href="#cl" fill="${s.cloudColor}"/></svg>`;
+    c.style.top = (6 + rnd(0, 48)) + "px";
+    c.style.opacity = (0.6 + rnd(0, .35)).toFixed(2);
+    c.style.transform = `scale(${(0.7 + rnd(0, .6)).toFixed(2)})`;
     c.dataset.spd = (0.5 + rnd(0, 1)).toFixed(2);
-    c.dataset.x = rnd(-120, 380).toFixed(1);
+    c.dataset.x = rnd(-120, 360).toFixed(1);
     host.appendChild(c);
     scene.clouds.push(c);
   }
 
   scene.trees = [];
-  [40, 120, 230, 330, 420].forEach((x, i) => {
-    const t = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    t.setAttribute("viewBox", "0 0 30 60"); t.setAttribute("class", "tree-s");
-    t.style.left = (x - 15) + "px"; t.style.width = "30px"; t.style.height = "56px";
-    t.innerHTML = `<rect class="trunk" x="13" y="36" width="4" height="22"/><circle class="crown" cx="15" cy="26" r="${12 + (i % 2) * 3}"/>`;
-    host.appendChild(t);
-    scene.trees.push(t);
+  [30, 120, 225, 330, 420].forEach((x, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "tree3d";
+    wrap.style.left = (x - 30) + "px";
+    wrap.style.transform = "rotate(0deg)";
+    wrap.innerHTML = treeSVG(i);
+    const sh = document.createElement("div"); sh.className = "tree-shadow"; sh.style.left = (x - 28) + "px";
+    host.appendChild(sh);
+    host.appendChild(wrap);
+    scene.trees.push(wrap);
   });
+  host.insertAdjacentHTML("beforeend", `<div class="ground"></div>`);
 
-  scene.cover = s.kind;
-  if (s.rain) startRain(host, s.intensity);
-  else stopRain(host);
+  if (s.rain) startRain(host, s.intensity); else stopRain(host);
   if (s.thunder) startBolt(host); else stopBolt();
   if (s.wind > .3) startLeaves(host, s.wind); else stopLeaves(host);
 }
@@ -290,7 +314,7 @@ function startRain(host, intensity) {
     const d = document.createElement("span"); d.className = "rain-s";
     d.style.left = rnd(0, 100) + "%";
     d.style.height = rnd(8, 16) + "px";
-    d.style.animationDuration = rnd(.5, .9) / (0.6 + intensity * .6) + "s";
+    d.style.animationDuration = (rnd(.5, .9) / (0.6 + intensity * .6)) + "s";
     d.style.animationDelay = -rnd(0, 1.5) + "s";
     host.appendChild(d);
   }
@@ -309,14 +333,14 @@ function startLeaves(host, wind) {
     const l = document.createElement("span"); l.className = "leaf-s";
     l.textContent = ["🍃", "🍂"][i % 2];
     l.style.left = rnd(-10, 40) + "%";
-    l.style.animationDuration = rnd(4, 7) / (0.6 + wind) + "s";
+    l.style.animationDuration = (rnd(4, 7) / (0.6 + wind)) + "s";
     l.style.animationDelay = -rnd(0, 6) + "s";
     host.appendChild(l);
   }
 }
 function stopLeaves(host) { host.querySelectorAll(".leaf-s").forEach(e => e.remove()); }
 
-// تحريك السحب والأشجار بسرعة تتناسب مع الرياح
+// حركة السحب والأشجار تتناسب مع الرياح الفعلية
 let lastT = 0, windTarget = 0;
 function animate(t) {
   const dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
@@ -326,10 +350,13 @@ function animate(t) {
     scene.clouds.forEach(c => {
       let x = parseFloat(c.dataset.x) + dt * (14 + sp * 60) * parseFloat(c.dataset.spd);
       if (x > 360) x = -140;
-      c.dataset.x = x; c.style.transform = `translateX(${x.toFixed(1)}px)`;
+      c.dataset.x = x;
+      c.style.translate = `${x.toFixed(1)}px 0`;
     });
-    const amp = 1 + sp * 9;
-    scene.trees.forEach((tr, i) => { tr.style.transform = `rotate(${(Math.sin(t / (1400 - sp * 700) + i) * amp).toFixed(2)}deg)`; });
+    const amp = 1.2 + sp * 8;
+    scene.trees.forEach((tr, i) => {
+      tr.style.transform = `rotate(${(Math.sin(t / (1500 - sp * 800) + i * 1.1) * amp).toFixed(2)}deg)`;
+    });
   }
   requestAnimationFrame(animate);
 }
@@ -350,7 +377,7 @@ function toggleSound() {
   soundOn = !soundOn;
   if (!soundOn) stopSound();
   $("soundBtn").textContent = soundOn ? "🎧 الصوت مفعّل" : "🎧 صوت المطر";
-  toast(soundOn ? "🎧 صوت المطر مفعّل أثناء المطر" : "🎧 تم إيقاف الصوت");
+  toast(soundOn ? "🎧 يعمل أثناء المطر" : "🎧 تم إيقاف الصوت");
 }
 
 /* ---------- الحفظ ---------- */
@@ -426,7 +453,7 @@ $("soundBtn").addEventListener("click", toggleSound);
 $("notifyBtn").addEventListener("click", enableNotify);
 $("detailsBtn").addEventListener("click", () => { const d = $("details"); d.style.display = d.style.display === "block" ? "none" : "block"; });
 
-/* ---------- قياس دقة النماذج (يبقى كما هو) ---------- */
+/* ---------- قياس دقة النماذج ---------- */
 function dayStr(offset) {
   const d = new Date(Date.now() + offset * 86400000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -488,7 +515,7 @@ function renderDetails(ok, scores, idx) {
 async function fetchModel(lat, lon, modelId) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m` +
     `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&models=${modelId}&timezone=auto&forecast_days=7`;
+    `&models=${modelId}&timezone=auto&forecast_days=7`;
   const r = await fetch(url);
   if (!r.ok) throw new Error("model failed");
   return r.json();
@@ -542,19 +569,12 @@ async function loadWeather(lat, lon, title) {
       });
     }
 
-    // الأيام: تجميع من الساعات المصححة
     const dayGroups = {};
     hours.forEach(h => { const d = h.t.slice(0, 10); (dayGroups[d] = dayGroups[d] || []).push(h); });
     const days = Object.keys(dayGroups).map(d => {
       const g = dayGroups[d];
       const noon = g[Math.min(12, g.length - 1)];
-      return {
-        date: d,
-        max: Math.max(...g.map(h => h.tmax)),
-        min: Math.min(...g.map(h => h.tmin)),
-        rain: Math.max(...g.map(h => h.rain)),
-        code: displayCode(noon)
-      };
+      return { date: d, max: Math.max(...g.map(h => h.tmax)), min: Math.min(...g.map(h => h.tmin)), rain: Math.max(...g.map(h => h.rain)), code: displayCode(noon) };
     });
     lastDays = days;
 
@@ -562,43 +582,37 @@ async function loadWeather(lat, lon, title) {
     const shown = displayCode(now);
     const hr = new Date(now.t).getHours();
     const night = hr >= 19 || hr < 5;
-    const sceneState = buildSceneState(shown, now, night);
-    buildScene(sceneState);
-    windTarget = sceneState.wind;
+    const st = buildSceneState(shown, now, night);
+    windTarget = st.wind;
 
     const [conf, cls] = confidence(now.spread);
     const [desc, icon] = WMO[shown] || ["غير معروف", "🌡️"];
-    const today = days[0];
     const dt = new Date(now.t);
     const dateLabel = `${DAYS[dt.getDay()]}، ${dt.getDate()} ${MONTHS[dt.getMonth()]}`;
     const rs = rainStatus(hours, idx);
 
     $("main").innerHTML = `
-      <div class="hero-top">
-        <div>
-          <div class="hero-date">${dateLabel}</div>
-          <div class="hero-cond">${desc}</div>
-          <div class="hero-cond" style="font-size:.9rem">📍 ${title}</div>
-        </div>
+      <div>
+        <div class="hero-date">${dateLabel}</div>
+        <div class="hero-cond">${desc} · 📍 ${title}</div>
       </div>
       <div class="hero-main">
-        <div class="hero-temp">${round(now.temp)}°<small>/${round(today.min)}°</small></div>
+        <div class="hero-temp">${round(now.temp)}°<small>/${round(days[0].min)}°</small></div>
         <div class="hero-icon">${icon}</div>
       </div>
       <span class="badge ${cls}" title="مدى اتفاق النماذج">${conf}</span>
       <div style="font-size:.92rem;color:#3c4043;margin-top:8px">${rs.icon} ${rs.text} · ${trendText(hours, idx)}</div>
       <div class="scene"><div id="sceneHost" style="position:absolute;inset:0"></div></div>`;
 
-    // المشهد يُضاف بعد إنشاء البطاقة
     scene.key = "";
-    buildScene(sceneState);
+    buildScene(st);
 
     renderHourly(hours, idx);
     renderDays(days);
-    renderMetrics(now, hours, idx);
+    renderMetrics(now);
     renderDetails(ok, scores, idx);
     lastHours = hours;
-    if (soundOn && sceneState.rain) startSound(); else stopSound();
+    if (soundOn && st.rain) startSound(); else stopSound();
     checkRainNotify(hours, idx, title);
   } catch (e) {
     $("main").innerHTML = `<div class="status">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
@@ -630,7 +644,7 @@ function buildSceneState(shown, now, night) {
     sun: !night && !rain && cover < .8,
     thunder: shown >= 95 && shown <= 99,
     cloudCount: Math.max(2, Math.round(2 + cover * 4)),
-    cloudColor: night ? "#2b3a5c" : rain ? "#3e4e66" : cover >= .7 ? "#eef3f7" : "#ffffff",
+    cloudColor: night ? "#2b3a5c" : rain ? "#3e4e66" : cover >= .7 ? "#e8eef4" : "#ffffff",
     intensity: rain ? Math.max(.3, now.rainShare) : 0,
     wind: clamp(((now.wind || 0) - 5) / 35, 0, 1)
   };
@@ -653,8 +667,9 @@ function rainStatus(hours, idx) {
 function renderHourly(hours, idx) {
   const cards = hours.slice(idx, idx + 24).map((h, k) => {
     const [, ic] = WMO[displayCode(h)] || ["", "🌡️"];
+    const hh = Number(h.t.slice(11, 13));
     return `<div class="hr" data-k="${idx + k}">
-      <div class="t">${k === 0 ? "الآن" : h.t.slice(11, 13) + " " + (Number(h.t.slice(11, 13)) >= 12 ? "م" : "ص")}</div>
+      <div class="t">${k === 0 ? "الآن" : (hh % 12 || 12) + (hh >= 12 ? " م" : " ص")}</div>
       <div class="i">${ic}</div>
       <div class="d">${round(h.temp)}°</div>
       <div class="p">${h.rainShare >= .4 ? "💧" + round(h.rain) + "%" : ""}</div>
@@ -677,8 +692,7 @@ $("hourlyCard").addEventListener("click", e => {
 function renderDays(days) {
   $("days").style.display = "flex";
   $("days").innerHTML = days.map((d, i) => {
-    const dt = new Date(d.date);
-    const name = i === 0 ? "اليوم" : DAYS[dt.getDay()];
+    const name = i === 0 ? "اليوم" : DAYS[new Date(d.date).getDay()];
     const [, ic] = WMO[d.code] || ["", "🌡️"];
     return `<div class="day ${i === selDay ? "sel" : ""}" data-i="${i}">
       <div class="n">${name}</div>
@@ -692,15 +706,15 @@ $("days").addEventListener("click", e => {
   const el = e.target.closest(".day"); if (!el || !lastDays) return;
   selDay = Number(el.dataset.i);
   renderDays(lastDays);
+  renderMetrics(lastHours ? lastHours[0] : null);
   buzz(6);
 });
 
-/* ---------- التفاصيل: أمطار ورياح ورطوبة ---------- */
-function renderMetrics(now, hours, idx) {
+/* ---------- الأمطار والرياح والرطوبة ---------- */
+function renderMetrics(now) {
+  if (!now) return;
   const day = lastDays ? lastDays[selDay] : null;
   const rainPct = day ? round(day.rain) : round(now.rain);
-  const wind = round(now.wind);
-  const hum = round(now.hum);
   $("metrics").style.display = "block";
   $("metrics").innerHTML = `
     <div class="metric" onclick="this.classList.toggle('open')">
@@ -713,13 +727,13 @@ function renderMetrics(now, hours, idx) {
       <div class="mi">💨</div>
       <div class="mt">الرياح<small>سرعة الرياح الآن</small>
         <div class="more">تتحرك الأشجار والسحب حسب هذه القيمة، وتظهر الأوراق عند الرياح القوية.</div></div>
-      <div class="mv">${wind} كم/س</div>
+      <div class="mv">${round(now.wind)} كم/س</div>
     </div>
     <div class="metric" onclick="this.classList.toggle('open')">
       <div class="mi">💧</div>
       <div class="mt">الرطوبة<small>نسبة الرطوبة الآن</small>
         <div class="more">الإحساس بالحرارة ${round(now.feel)}°.</div></div>
-      <div class="mv">${hum}%</div>
+      <div class="mv">${round(now.hum)}%</div>
     </div>`;
 }
 
