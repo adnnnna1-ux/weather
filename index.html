@@ -5,262 +5,177 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>الطقس</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2f86e0">
+<meta name="theme-color" content="#f2f4f7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: "Tajawal", system-ui, sans-serif; color: #fff;
-  min-height: 100vh; padding: 14px 14px 40px; overflow-x: hidden;
-  overscroll-behavior-y: contain; background: #2f86e0;
+  font-family: "Tajawal", system-ui, sans-serif; color: #202124;
+  background: #f2f4f7; min-height: 100vh; padding: 12px 12px 40px;
+  overscroll-behavior-y: contain; overflow-x: hidden;
 }
+.wrap { max-width: 520px; margin: 0 auto; }
 
-/* ---------- طبقات المشهد الخلفية ---------- */
-#sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: background 2s ease; }
-#scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-#flash { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: rgba(230,240,255,0); }
-#flash.go { animation: flash .8s ease-out; }
-@keyframes flash {
-  0% { background: rgba(230,240,255,0); } 4% { background: rgba(230,240,255,.85); }
-  9% { background: rgba(230,240,255,.05); } 14% { background: rgba(230,240,255,.6); }
-  24%, 100% { background: rgba(230,240,255,0); }
+/* ---------- البحث والموقع ---------- */
+.searchbar {
+  background: #fff; border: 1px solid #dadce0; border-radius: 28px; padding: 10px 16px;
+  display: flex; gap: 10px; align-items: center; margin: 4px 0 14px;
 }
-
-/* الشمس */
-#sun {
-  position: absolute; top: 60px; right: 24px; width: 120px; height: 120px; border-radius: 50%;
-  display: none; background: radial-gradient(circle at 38% 34%, #fffdf0, #ffe37a 42%, #ffb83a 78%);
-  box-shadow: 0 0 70px 26px rgba(255,220,90,.55), 0 0 140px 70px rgba(255,200,80,.25);
-  animation: sunpulse 6s ease-in-out infinite; transition: opacity 1s, background 1s;
+.searchbar input { flex: 1; border: none; outline: none; font: inherit; font-size: 1.05rem; background: transparent; color: #202124; }
+.searchbar button { background: none; border: none; font-size: 1.2rem; padding: 4px; cursor: pointer; color: #5f6368; box-shadow: none; }
+.tools { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tools button {
+  font: inherit; font-weight: 700; font-size: .9rem; border: 1px solid #dadce0; background: #fff;
+  color: #1a73e8; border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: none;
 }
-#sun::before {
-  content: ""; position: absolute; inset: -90px; border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255,240,170,.42) 0 3deg, transparent 3deg 14deg);
-  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%);
-  animation: spin 60s linear infinite;
-}
-#sun::after {
-  content: ""; position: absolute; inset: -160px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,240,170,.35), transparent 62%);
-}
-#sun.warm { background: radial-gradient(circle at 38% 34%, #fff3d0, #ffb36b 45%, #ff7a3d 80%); }
-@keyframes sunpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* القمر */
-#moon {
-  position: absolute; top: 56px; left: 50%; width: 140px; height: 140px; margin-left: -70px; border-radius: 50%;
-  display: none; background: radial-gradient(circle at 35% 30%, #fffef4, #eee3b5 58%, #cfc08a);
-  box-shadow: 0 0 60px 20px rgba(230,240,255,.35), 0 0 160px 80px rgba(170,200,255,.18);
-  animation: moonglow 7s ease-in-out infinite;
-}
-#moon::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 40%, rgba(150,130,80,.35) 0 9px, transparent 10px),
-    radial-gradient(circle at 62% 60%, rgba(150,130,80,.3) 0 14px, transparent 15px),
-    radial-gradient(circle at 45% 80%, rgba(150,130,80,.25) 0 7px, transparent 8px);
-}
-@keyframes moonglow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.08); } }
-
-/* النجوم */
-#stars { position: absolute; inset: 0; }
-.star { position: absolute; background: #fff; border-radius: 50%; opacity: .6; animation: tw ease-in-out infinite; }
-@keyframes tw { 0%,100% { opacity: .05; } 50% { opacity: 1; } }
-
-/* السحب */
-#clouds { position: absolute; inset: 0; }
-.cloud { position: absolute; left: 0; top: 0; width: 200px; will-change: transform; }
-.cloud svg { width: 100%; height: auto; display: block; fill: currentColor; filter: drop-shadow(0 12px 14px rgba(0,0,0,.12)); }
-
-/* الأشجار */
-#trees { position: absolute; bottom: 0; left: 0; width: 100%; height: 190px; transition: filter 1s; }
-.tg { transform-box: fill-box; transform-origin: 50% 100%; }
-
-/* الشخص مع المظلة */
-#person { position: absolute; bottom: 18px; left: 4%; width: 120px; display: none; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes bob { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
-
-/* قطرات على الزجاج */
-#glassDrops { position: absolute; inset: 0; }
-.gd {
-  position: absolute; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85), rgba(255,255,255,.1) 60%);
-  animation: slide linear infinite; opacity: 0;
-}
-@keyframes slide {
-  0% { transform: translateY(0); opacity: 0; } 12% { opacity: .45; }
-  88% { opacity: .45; } 100% { transform: translateY(90px); opacity: 0; }
-}
-
-/* ---------- البطاقات والواجهة ---------- */
-.hero { position: relative; z-index: 1; max-width: 520px; margin: 0 auto 14px; perspective: 1000px; }
-.hero-in {
-  position: relative; text-align: center; overflow: hidden;
-  padding: 22px 18px 20px; min-height: 420px; border-radius: 34px;
-  background: linear-gradient(160deg, rgba(20,40,70,.42), rgba(20,40,70,.22));
-  border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 30px 60px -12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4);
-  transform-style: preserve-3d; transition: transform .25s ease;
-}
-.hero-in::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 30% 0%, rgba(255,255,255,.22), transparent 55%);
-}
-.z1 { transform: translateZ(30px); position: relative; }
-.z2 { transform: translateZ(60px); position: relative; }
-.city { font-size: 1.2rem; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.temp { font-size: 6.4rem; font-weight: 800; line-height: 1; text-shadow: 0 14px 30px rgba(0,0,0,.4); }
-.icon { font-size: 4.8rem; line-height: 1.2; display: inline-block; animation: float 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 14px rgba(0,0,0,.3)); }
-@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.desc { font-size: 1.5rem; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.32); font-weight: 700; font-size: .98rem; }
-.badge { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: .9rem; font-weight: 800; margin-top: 12px; }
-.high { background: #c8f7de; color: #0b5a35; }
-.mid  { background: #fff1b8; color: #6b4d00; }
-.low  { background: #ffd1d1; color: #8a1616; }
-.stats { display: flex; gap: 8px; margin-top: 16px; }
-.stat { flex: 1; background: rgba(0,0,0,.28); border-radius: 18px; padding: 10px 4px; }
-.stat b { display: block; font-size: 1.25rem; }
-.stat span { font-size: .85rem; opacity: .92; }
-.btns { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
-.ib {
-  width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 1.4rem;
-  background: rgba(255,255,255,.94); color: #0b3a66; box-shadow: 0 10px 22px rgba(0,0,0,.25);
-}
-
-.glass {
-  position: relative; z-index: 1; max-width: 520px; margin: 0 auto 14px; padding: 16px; border-radius: 26px;
-  background: rgba(15,35,60,.35); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,255,255,.3); box-shadow: 0 16px 36px rgba(0,0,0,.25);
-  animation: rise .5s ease both;
-}
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.brand { position: relative; z-index: 1; text-align: center; font-weight: 800; font-size: 1.4rem; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
-.search { display: flex; gap: 8px; align-items: center; }
-.search input {
-  flex: 1; min-width: 0; padding: 13px 16px; border: none; border-radius: 16px;
-  font: inherit; font-size: 1.05rem; outline: none; background: #fff; color: #0b2a40;
-}
-.result { background: #fff; color: #0b2a40; border-radius: 14px; padding: 11px 14px; margin-top: 8px; cursor: pointer; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { background: #fff; border: 1px solid #dadce0; border-radius: 999px; padding: 6px 12px; font-size: .92rem; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+.chip b { color: #d93025; }
 #results:empty { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.chip { background: rgba(0,0,0,.3); border-radius: 999px; padding: 7px 14px; font-size: .98rem; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.chip b { color: #ff8a8a; font-size: 1.1rem; padding: 0 2px; }
-.status { padding: 30px; font-size: 1.15rem; text-align: center; }
-.section-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.result { background: #fff; border: 1px solid #dadce0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; }
 
-button {
-  font: inherit; font-weight: 800; border: none; cursor: pointer; color: #fff;
-  background: linear-gradient(135deg, #5ad8ff, #2b7fe0); border-radius: 18px; padding: 12px 18px;
-  box-shadow: 0 10px 22px rgba(0,0,0,.25); transition: transform .15s, filter .2s;
+/* ---------- البطاقة الرئيسية (مطابقة للتصميم) ---------- */
+.card {
+  background: #fff; border-radius: 28px; padding: 18px 18px 14px; margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(60,64,67,.12), 0 1px 2px rgba(60,64,67,.08);
+  position: relative; overflow: hidden;
 }
-button:hover { filter: brightness(1.05); }
-button:active { transform: scale(.92); }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hero-date { font-size: 1.05rem; font-weight: 700; color: #3c4043; }
+.hero-cond { font-size: 1.05rem; color: #5f6368; margin-top: 4px; }
+.hero-main { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+.hero-temp { font-size: 4.6rem; font-weight: 500; line-height: 1; color: #202124; direction: ltr; }
+.hero-temp small { font-size: 2.1rem; color: #5f6368; font-weight: 400; }
+.hero-icon { font-size: 5.2rem; line-height: 1; animation: floaty 4s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.badge { display: inline-block; font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
+.high { background: #e6f4ea; color: #137333; }
+.mid { background: #fef7e0; color: #b06000; }
+.low { background: #fce8e6; color: #c5221f; }
 
-.strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 12px; }
-.strip::-webkit-scrollbar { height: 4px; }
-.strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,.6); border-radius: 4px; }
-.hc {
-  flex: 0 0 74px; scroll-snap-align: start; text-align: center; cursor: pointer;
-  background: rgba(0,0,0,.25); border-radius: 20px; padding: 12px 6px; transition: transform .25s, background .25s;
-  border: 2px solid transparent;
+/* شريط الساعات */
+.hours { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; scroll-snap-type: x mandatory; }
+.hours::-webkit-scrollbar { display: none; }
+.hr { flex: 0 0 56px; text-align: center; scroll-snap-align: start; cursor: pointer; padding: 6px 0; border-radius: 14px; transition: background .2s; }
+.hr.sel { background: #e8f0fe; }
+.hr .t { font-size: .88rem; color: #3c4043; margin-bottom: 6px; }
+.hr .t2 { font-size: .8rem; color: #5f6368; margin-top: 4px; }
+.hr .i { font-size: 1.6rem; }
+.hr .d { font-size: 1.05rem; color: #202124; font-weight: 500; }
+.hr .p { font-size: .75rem; color: #1a73e8; font-weight: 700; }
+.hdetail { font-size: .9rem; color: #3c4043; text-align: center; min-height: 20px; margin-top: 4px; }
+
+/* المشهد الحي أسفل البطاقة */
+.scene { position: relative; height: 150px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; }
+.scene-sky { position: absolute; inset: 0; transition: background 1.5s ease; }
+.scene-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(#86c96a, #5aa84b); }
+.scene-hill { position: absolute; bottom: 40px; left: -10%; width: 120%; height: 70px; border-radius: 50% 50% 0 0; background: #6fbe5f; }
+.scene-lake { position: absolute; bottom: 22px; left: 30%; width: 50%; height: 14px; border-radius: 50%; background: #7cc7e8; opacity: .85; }
+.sun-s {
+  position: absolute; top: 14px; right: 40px; width: 62px; height: 62px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff7c2, #ffd23f 60%, #ffb020);
+  box-shadow: 0 0 40px 14px rgba(255,220,90,.5); animation: pulse 5s ease-in-out infinite; transition: opacity 1s;
 }
-.hc:active { transform: scale(.94); }
-.hc.sel { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.7); transform: translateY(-6px); }
-.hc .t { font-size: .85rem; opacity: .9; }
-.hc .i { font-size: 1.7rem; margin: 4px 0; }
-.hc .d { font-weight: 800; font-size: 1.1rem; }
-.hc .bar { height: 42px; width: 8px; margin: 8px auto 4px; border-radius: 6px; background: rgba(255,255,255,.2); position: relative; overflow: hidden; }
-.hc .bar i { position: absolute; bottom: 0; left: 0; right: 0; height: var(--h); background: linear-gradient(#9ee7ff, #3aa0ff); border-radius: 6px; }
-.hc .r { font-size: .78rem; font-weight: 700; }
-.hdetail { margin-top: 6px; padding: 10px 14px; border-radius: 16px; background: rgba(0,0,0,.28); font-weight: 700; min-height: 44px; text-align: center; }
+.sun-s::before {
+  content: ""; position: absolute; inset: -22px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,230,120,.5) 0 4deg, transparent 4deg 16deg);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%);
+  animation: spin 30s linear infinite;
+}
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.moon-s {
+  position: absolute; top: 14px; right: 40px; width: 52px; height: 52px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffef4, #eee3b5 60%, #cfc08a);
+  box-shadow: 0 0 36px 10px rgba(230,240,255,.35); display: none;
+}
+.star-s { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: tw ease-in-out infinite; }
+@keyframes tw { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
+.cloud-s { position: absolute; width: 110px; height: auto; fill: #fff; opacity: .95; will-change: transform; }
+.tree-s { position: absolute; bottom: 36px; transform-origin: 50% 100%; }
+.tree-s .trunk { fill: #7a5530; }
+.tree-s .crown { fill: #2f9e5a; }
+.rain-s { position: absolute; top: -20px; width: 1.5px; background: linear-gradient(transparent, rgba(190,220,255,.9)); border-radius: 2px; animation: rfall linear infinite; }
+@keyframes rfall { to { transform: translateY(170px); } }
+.leaf-s { position: absolute; top: -10px; font-size: 13px; animation: lfly linear infinite; pointer-events: none; }
+@keyframes lfly { to { transform: translate(120vw, 180px) rotate(540deg); } }
+.bolt-s { position: absolute; top: 0; left: 50%; font-size: 40px; opacity: 0; filter: drop-shadow(0 0 8px #fff); }
+.bolt-s.go { animation: bolt .6s ease-out; }
+@keyframes bolt { 0% { opacity: 0; } 5% { opacity: 1; } 12% { opacity: .2; } 20% { opacity: 1; } 100% { opacity: 0; } }
 
-.dr { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; background: rgba(0,0,0,.25); border-radius: 18px; margin-bottom: 8px; }
-.dr .ic { font-size: 1.4rem; text-align: center; }
-.dr .temps { font-weight: 800; text-align: left; direction: ltr; }
-.dr .rn { font-size: .85rem; opacity: .9; }
+/* ---------- بطاقات الأيام ---------- */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; }
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex: 0 0 96px; background: #fff; border: 1px solid #dadce0; border-radius: 18px; padding: 12px 6px;
+  text-align: center; scroll-snap-align: start; cursor: pointer; transition: border-color .2s;
+}
+.day.sel { border: 2px solid #202124; }
+.day .n { font-size: .95rem; color: #3c4043; font-weight: 700; }
+.day .i { font-size: 1.8rem; margin: 6px 0; }
+.day .t { font-size: .92rem; color: #202124; direction: ltr; }
+.day .p { font-size: .75rem; color: #1a73e8; font-weight: 700; margin-top: 4px; }
 
-.details { display: none; }
-.mc { display: inline-block; background: rgba(0,0,0,.28); border-radius: 999px; padding: 4px 11px; font-size: .88rem; font-weight: 700; margin: 3px; }
-.erow { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: rgba(0,0,0,.25); border-radius: 14px; margin-bottom: 6px; font-size: .95rem; }
-.erow small { opacity: .9; }
-.note { font-size: .85rem; opacity: .85; margin-top: 8px; }
+/* ---------- التفاصيل: أمطار ورياح ورطوبة ---------- */
+.metric {
+  display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 22px; padding: 12px 16px; margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(60,64,67,.08);
+}
+.metric .mi { width: 56px; height: 56px; border-radius: 16px; background: #eef3fd; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+.metric .mt { flex: 1; font-size: 1.05rem; color: #202124; }
+.metric .mt small { display: block; color: #5f6368; font-size: .85rem; }
+.metric .mv { font-size: 1.15rem; font-weight: 700; direction: ltr; }
+.metric.open .more { display: block; }
+.more { display: none; width: 100%; font-size: .9rem; color: #3c4043; margin-top: 6px; line-height: 1.7; }
 
-#ptr { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -80px); background: linear-gradient(135deg, #5ad8ff, #2b7fe0); border-radius: 999px; padding: 8px 18px; font-weight: 800; opacity: 0; transition: transform .2s, opacity .2s; z-index: 20; }
-#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(140px); background: #0b2a40; color: #fff; padding: 11px 20px; border-radius: 16px; font-weight: 700; transition: transform .35s cubic-bezier(.2,1.4,.4,1); z-index: 30; max-width: 90%; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+.models-box { background: #fff; border-radius: 22px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(60,64,67,.08); }
+.models-box .title { font-weight: 700; margin-bottom: 8px; }
+.mrow { display: flex; justify-content: space-between; font-size: .92rem; padding: 6px 0; border-bottom: 1px solid #eef0f3; }
+.mrow:last-child { border: none; }
+.note { font-size: .82rem; color: #5f6368; margin-top: 8px; }
+.status { padding: 30px; text-align: center; color: #5f6368; }
+
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(140px); background: #202124; color: #fff; padding: 10px 18px; border-radius: 14px; font-weight: 700; transition: transform .3s; z-index: 30; max-width: 90%; text-align: center; }
 #toast.show { transform: translateX(-50%) translateY(0); }
+#ptr { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -80px); background: #1a73e8; color: #fff; border-radius: 999px; padding: 7px 16px; font-weight: 700; opacity: 0; transition: transform .2s, opacity .2s; z-index: 20; }
 
-/* تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="cl" viewBox="0 0 200 100"><path d="M40 80 Q10 80 18 55 Q24 35 52 40 Q62 12 98 22 Q128 6 146 36 Q184 34 182 62 Q184 80 150 80 Z"/></symbol>
-  <symbol id="cl2" viewBox="0 0 200 100"><path d="M30 82 Q8 78 14 58 Q22 44 44 50 Q56 30 80 36 Q100 18 124 34 Q150 28 160 50 Q186 54 180 72 Q176 84 150 84 Z"/></symbol>
-</svg>
-
-<div id="sky"></div>
-<div id="scene">
-  <div id="sun"></div>
-  <div id="moon"></div>
-  <div id="stars"></div>
-  <div id="clouds"></div>
-  <svg id="trees" viewBox="0 0 400 160" preserveAspectRatio="none">
-    <rect x="0" y="130" width="400" height="30" fill="#1d8f4e"/>
-    <g class="tg"><rect x="24" y="100" width="12" height="60" fill="#6b4a2b"/><circle cx="30" cy="92" r="46" fill="#2fbf71"/></g>
-    <g class="tg"><rect x="100" y="104" width="12" height="56" fill="#6b4a2b"/><circle cx="106" cy="82" r="40" fill="#1f9e5a"/></g>
-    <g class="tg"><rect x="186" y="98" width="12" height="62" fill="#6b4a2b"/><circle cx="192" cy="78" r="50" fill="#2fbf71"/></g>
-    <g class="tg"><rect x="286" y="102" width="12" height="58" fill="#6b4a2b"/><circle cx="292" cy="86" r="42" fill="#1f9e5a"/></g>
-    <g class="tg"><rect x="370" y="104" width="12" height="56" fill="#6b4a2b"/><circle cx="376" cy="90" r="44" fill="#2fbf71"/></g>
-  </svg>
-  <div id="glassDrops"></div>
-  <svg id="person" viewBox="0 0 140 170">
-    <path d="M8 56 Q70 -12 132 56 Q110 50 70 52 Q30 50 8 56 Z" fill="#e74c3c"/>
-    <line x1="70" y1="50" x2="70" y2="160" stroke="#3a2a1a" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="70" cy="72" r="12" fill="#1e2a3a"/>
-    <line x1="70" y1="86" x2="70" y2="126" stroke="#1e2a3a" stroke-width="13" stroke-linecap="round"/>
-    <line x1="70" y1="126" x2="58" y2="162" stroke="#1e2a3a" stroke-width="6" stroke-linecap="round"/>
-    <line x1="70" y1="126" x2="82" y2="162" stroke="#1e2a3a" stroke-width="6" stroke-linecap="round"/>
-  </svg>
-</div>
-<canvas id="fx"></canvas>
-<div id="flash"></div>
-
 <div id="ptr">↓ اسحب للتحديث</div>
 <div id="toast"></div>
 
-<div class="brand">☀️ الطقس <span style="color:#bff3ff">Pro</span></div>
-
-<div class="glass">
-  <div class="search">
-    <input id="q" placeholder="ابحث عن مدينة..." autocomplete="off">
-    <button id="searchBtn">🔍</button>
+<div class="wrap">
+  <div class="searchbar">
+    <button id="searchBtn" title="بحث">🔍</button>
+    <input id="q" placeholder="ابحث عن مدينة" autocomplete="off">
   </div>
   <div id="results"></div>
-  <div style="margin-top:10px"><button id="myLoc" style="width:100%">📍 تحديث موقعي</button></div>
+  <div class="tools">
+    <button id="myLoc">📍 موقعي</button>
+    <button id="saveBtn">⭐ حفظ</button>
+    <button id="notifyBtn">🔔 إشعارات المطر</button>
+    <button id="soundBtn">🎧 صوت المطر</button>
+    <button id="detailsBtn">🔍 النماذج</button>
+  </div>
   <div id="chips" class="chips"></div>
+
+  <div class="card" id="main"><div class="status">جارٍ التحميل...</div></div>
+
+  <div class="card" id="hourlyCard" style="display:none"></div>
+  <div id="days" class="days" style="display:none"></div>
+  <div id="metrics" style="display:none"></div>
+  <div class="models-box" id="details" style="display:none"></div>
 </div>
-
-<section class="hero" id="hero">
-  <div class="hero-in" id="heroIn"><div class="status">جارٍ التحميل...</div></div>
-</section>
-
-<div class="glass" id="hourly" style="display:none"></div>
-<div class="glass" id="daily" style="display:none"></div>
-<div class="glass" id="details" style="display:none"></div>
 
 <script>
 const WMO = {
-  0:["صافٍ","☀️"],1:["صافٍ غالباً","🌤️"],2:["غائم جزئياً","⛅"],3:["غائم","☁️"],
+  0:["صافٍ","☀️"],1:["مشمس جزئياً","🌤️"],2:["غائم جزئياً","⛅"],3:["غائم","☁️"],
   45:["ضباب","🌫️"],48:["ضباب متجمد","🌫️"],
   51:["رذاذ خفيف","🌦️"],53:["رذاذ","🌦️"],55:["رذاذ كثيف","🌧️"],
   61:["مطر خفيف","🌦️"],63:["مطر","🌧️"],65:["مطر غزير","🌧️"],
@@ -276,16 +191,13 @@ const MODELS = [
   { id: "dmi_seamless", name: "DMI" }, { id: "metno_seamless", name: "MET Norway" }
 ];
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const EVAL_TTL = 6 * 3600 * 1000;
 const REFRESH_EVERY = 15 * 60 * 1000;
-const PAL = {
-  day: ["#2f86e0", "#a9dcff"], dawn: ["#4a6fc0", "#ffc49a"], dusk: ["#2c2a66", "#ff8f63"],
-  night: ["#020815", "#12306e"], rain: ["#15202f", "#3b5676"], cloudy: ["#55697c", "#a7b9c7"]
-};
 
 const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-let current = null, found = [], lastHours = null;
+let current = null, found = [], lastHours = null, lastDays = null, selDay = 0, soundOn = false, audioCtx = null, audioNode = null;
 
 /* ---------- أدوات ---------- */
 function round(v) { return v == null ? "--" : Math.round(v); }
@@ -318,204 +230,133 @@ function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200);
 }
-function buzz(ms = 12) { if (navigator.vibrate) navigator.vibrate(ms); }
+function buzz(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-/* ---------- المؤثرات: Canvas للمطر والأوراق ---------- */
-const cv = $("fx"), ctx = cv.getContext("2d");
-let W = innerWidth, H = innerHeight;
-function resizeCanvas() {
-  const d = Math.min(devicePixelRatio || 1, 1.5);   // حد للأداء على Android
-  W = innerWidth; H = innerHeight;
-  cv.width = W * d; cv.height = H * d;
-  ctx.setTransform(d, 0, 0, d, 0, 0);
-}
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
+/* ---------- المشهد الحي ---------- */
+const scene = { el: null, key: "", clouds: [], trees: [], rainTimer: null, leafTimer: null, boltTimer: null, windLevel: 0 };
 
-let rainPs = [], leafPs = [];
-let rainTarget = 0, windTarget = 0, windLevel = 0;
-let clouds = [], treeEls = [];
-let sceneKey = "";
-let rainShown = false;
+function buildScene(s) {
+  const key = [s.kind, s.wind > .5, s.cloudCount].join("|");
+  if (key === scene.key) return;   // لا نعيد البناء إذا لم تتغير الحالة
+  scene.key = key;
+  const host = $("sceneHost");
+  host.innerHTML = "";
+  const sky = document.createElement("div"); sky.className = "scene-sky"; sky.style.background = s.sky; host.appendChild(sky);
 
-function makeRain() {
-  return { x: Math.random() * W, y: Math.random() * H - H * .2, l: 12 + Math.random() * 16, s: 0.7 + Math.random() * 0.6, a: .18 + Math.random() * .45 };
-}
-function makeLeaf(fromLeft) {
-  return {
-    x: fromLeft ? -20 : Math.random() * W, y: Math.random() * H * .8,
-    r: 4 + Math.random() * 4, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .12,
-    ph: Math.random() * 6.28, c: ["#6fbf5a", "#a8d46f", "#d9a441"][Math.floor(Math.random() * 3)]
-  };
-}
+  const sun = document.createElement("div"); sun.className = "sun-s"; sun.style.display = s.sun ? "block" : "none"; host.appendChild(sun);
+  const moon = document.createElement("div"); moon.className = "moon-s"; moon.style.display = s.night ? "block" : "none"; host.appendChild(moon);
 
-let lastT = 0;
-function frame(t) {
-  const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
-  const f = dt * 60;
-  windLevel += (windTarget - windLevel) * Math.min(1, dt * 0.8);   // شدة الرياح تتغير تدريجياً
-
-  // السحب: سرعتها تتناسب مع العمق والرياح
-  const cloudSpeed = reduceMotion ? 0 : 1;
-  for (const c of clouds) {
-    c.x += dt * cloudSpeed * ((10 + c.d * 26) + windLevel * (40 + c.d * 70));
-    if (c.x > W + 240) c.x = -260;
-    c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y}px, 0) scale(${c.s.toFixed(2)})`;
+  if (s.night) for (let i = 0; i < 26; i++) {
+    const st = document.createElement("span"); st.className = "star-s";
+    st.style.left = rnd(0, 100) + "%"; st.style.top = rnd(0, 70) + "%";
+    st.style.animationDuration = rnd(2, 5) + "s"; st.style.animationDelay = -rnd(0, 5) + "s";
+    host.appendChild(st);
   }
 
-  // الأشجار: تتمايل بقوة تتناسب مع الرياح
-  const amp = reduceMotion ? 0 : (0.6 + windLevel * 6);
-  treeEls.forEach((g, i) => { g.style.transform = `rotate(${(Math.sin(t / 1300 + i * 1.3) * amp).toFixed(2)}deg)`; });
-
-  ctx.clearRect(0, 0, W, H);
-
-  // المطر: عدد القطرات يتدرج نحو الهدف
-  let add = 0;
-  while (rainPs.length < rainTarget && add < 4) { rainPs.push(makeRain()); add++; }
-  while (rainPs.length > rainTarget && add < 8) { rainPs.pop(); add++; }
-  const drift = windLevel * 4 + 0.8;
-  ctx.lineWidth = 1.2;
-  for (const p of rainPs) {
-    p.y += 14 * p.s * f; p.x += drift * f;
-    if (p.y > H || p.x > W + 30) Object.assign(p, makeRain(), { y: -20 });
-    ctx.strokeStyle = `rgba(205,228,255,${p.a})`;
-    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - drift * 1.2, p.y + p.l); ctx.stroke();
+  scene.clouds = [];
+  for (let i = 0; i < s.cloudCount; i++) {
+    const c = document.createElement("div");
+    c.className = "cloud-s";
+    c.innerHTML = `<svg viewBox="0 0 200 100" style="width:100%;height:auto"><path fill="${s.cloudColor}" d="M40 80 Q10 80 18 55 Q24 35 52 40 Q62 12 98 22 Q128 6 146 36 Q184 34 182 62 Q184 80 150 80 Z"/></svg>`;
+    c.style.top = (6 + rnd(0, 40)) + "px";
+    c.style.opacity = (0.55 + rnd(0, .4)).toFixed(2);
+    c.dataset.spd = (0.5 + rnd(0, 1)).toFixed(2);
+    c.dataset.x = rnd(-120, 380).toFixed(1);
+    host.appendChild(c);
+    scene.clouds.push(c);
   }
 
-  // الأوراق: تظهر فقط مع الرياح القوية وتزداد تدريجياً
-  const leafTarget = !reduceMotion && windLevel > 0.3 ? Math.round(4 + windLevel * 20) : 0;
-  add = 0;
-  while (leafPs.length < leafTarget && add < 2) { leafPs.push(makeLeaf(true)); add++; }
-  while (leafPs.length > leafTarget && add < 2) { leafPs.pop(); add++; }
-  for (const L of leafPs) {
-    L.x += (2 + windLevel * 12) * f;
-    L.y += (0.6 + Math.sin(t / 400 + L.ph) * 0.6) * f;
-    L.rot += L.vr * f;
-    if (L.x > W + 30 || L.y > H) Object.assign(L, makeLeaf(true));
-    ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(L.rot);
-    ctx.fillStyle = L.c; ctx.globalAlpha = .9;
-    ctx.beginPath(); ctx.ellipse(0, 0, L.r * 1.7, L.r * .75, 0, 0, 6.283); ctx.fill();
-    ctx.restore();
-  }
-  ctx.globalAlpha = 1;
-  requestAnimationFrame(frame);
+  scene.trees = [];
+  [40, 120, 230, 330, 420].forEach((x, i) => {
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    t.setAttribute("viewBox", "0 0 30 60"); t.setAttribute("class", "tree-s");
+    t.style.left = (x - 15) + "px"; t.style.width = "30px"; t.style.height = "56px";
+    t.innerHTML = `<rect class="trunk" x="13" y="36" width="4" height="22"/><circle class="crown" cx="15" cy="26" r="${12 + (i % 2) * 3}"/>`;
+    host.appendChild(t);
+    scene.trees.push(t);
+  });
+
+  scene.cover = s.kind;
+  if (s.rain) startRain(host, s.intensity);
+  else stopRain(host);
+  if (s.thunder) startBolt(host); else stopBolt();
+  if (s.wind > .3) startLeaves(host, s.wind); else stopLeaves(host);
 }
 
-/* ---------- البرق ---------- */
-let thunderOn = false, thunderTimer = null;
-function setThunder(on) {
-  if (on === thunderOn) return;
-  thunderOn = on; clearTimeout(thunderTimer);
-  if (on && !reduceMotion) scheduleFlash();
+function startRain(host, intensity) {
+  stopRain(host);
+  const n = Math.round(30 + intensity * 90);
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("span"); d.className = "rain-s";
+    d.style.left = rnd(0, 100) + "%";
+    d.style.height = rnd(8, 16) + "px";
+    d.style.animationDuration = rnd(.5, .9) / (0.6 + intensity * .6) + "s";
+    d.style.animationDelay = -rnd(0, 1.5) + "s";
+    host.appendChild(d);
+  }
 }
-function scheduleFlash() {
-  thunderTimer = setTimeout(() => {
-    const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
-    scheduleFlash();
-  }, 3000 + Math.random() * 9000);
+function stopRain(host) { host.querySelectorAll(".rain-s").forEach(e => e.remove()); }
+function startBolt(host) {
+  stopBolt();
+  const b = document.createElement("div"); b.className = "bolt-s"; b.textContent = "⚡"; host.appendChild(b);
+  scene.boltTimer = setInterval(() => { if (!reduceMotion) { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); } }, 4000 + Math.random() * 5000);
 }
+function stopBolt() { clearInterval(scene.boltTimer); document.querySelectorAll(".bolt-s").forEach(e => e.remove()); }
+function startLeaves(host, wind) {
+  stopLeaves(host);
+  const n = Math.round(4 + wind * 8);
+  for (let i = 0; i < n; i++) {
+    const l = document.createElement("span"); l.className = "leaf-s";
+    l.textContent = ["🍃", "🍂"][i % 2];
+    l.style.left = rnd(-10, 40) + "%";
+    l.style.animationDuration = rnd(4, 7) / (0.6 + wind) + "s";
+    l.style.animationDelay = -rnd(0, 6) + "s";
+    host.appendChild(l);
+  }
+}
+function stopLeaves(host) { host.querySelectorAll(".leaf-s").forEach(e => e.remove()); }
+
+// تحريك السحب والأشجار بسرعة تتناسب مع الرياح
+let lastT = 0, windTarget = 0;
+function animate(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
+  scene.windLevel += (windTarget - scene.windLevel) * Math.min(1, dt * .8);
+  const sp = scene.windLevel;
+  if (!reduceMotion) {
+    scene.clouds.forEach(c => {
+      let x = parseFloat(c.dataset.x) + dt * (14 + sp * 60) * parseFloat(c.dataset.spd);
+      if (x > 360) x = -140;
+      c.dataset.x = x; c.style.transform = `translateX(${x.toFixed(1)}px)`;
+    });
+    const amp = 1 + sp * 9;
+    scene.trees.forEach((tr, i) => { tr.style.transform = `rotate(${(Math.sin(t / (1400 - sp * 700) + i) * amp).toFixed(2)}deg)`; });
+  }
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 
 /* ---------- صوت المطر الاختياري ---------- */
-let audioCtx = null, audioNode = null, soundOn = false;
 function startSound() {
   if (audioNode) return;
   audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  const len = audioCtx.sampleRate * 2;
-  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  const d = buf.getChannelData(0);
+  const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.25;
   const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
   const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
-  src.connect(lp).connect(audioCtx.destination); src.start();
-  audioNode = src;
+  src.connect(lp).connect(audioCtx.destination); src.start(); audioNode = src;
 }
 function stopSound() { if (audioNode) { audioNode.stop(); audioNode = null; } }
 function toggleSound() {
   soundOn = !soundOn;
-  if (soundOn && rainShown) startSound();
   if (!soundOn) stopSound();
-  toast(soundOn ? "🎧 صوت المطر مفعّل" : "🎧 تم إيقاف الصوت");
-}
-
-/* ---------- تطبيق المشهد ---------- */
-function applyScene(s) {
-  $("sky").style.background = `linear-gradient(180deg, ${s.c1} 0%, ${s.c2} 100%)`;
-  const sun = $("sun");
-  sun.style.display = s.sun ? "block" : "none";
-  sun.style.opacity = s.sunOpacity;
-  sun.classList.toggle("warm", !!s.warm);
-  $("moon").style.display = s.night ? "block" : "none";
-  $("trees").style.filter = s.night ? "brightness(.45)" : s.rain ? "brightness(.7)" : "none";
-  $("person").style.display = s.rain ? "block" : "none";
-
-  // إعادة بناء السحب والنجوم وقطرات الزجاج فقط عند تغيّر الحالة
-  const key = [s.sky, s.cloudCount, s.cloudColor, s.rain, s.night].join("|");
-  if (key !== sceneKey) {
-    sceneKey = key;
-    buildClouds(s);
-    buildStars(s.night);
-    buildGlassDrops(s.rain);
-  }
-
-  rainShown = s.rain;
-  rainTarget = s.rain ? Math.round((50 + 190 * s.intensity) * (reduceMotion ? 0.3 : 1)) : 0;
-  windTarget = s.wind;
-  setThunder(s.thunder);
-
-  if (s.rain && soundOn) startSound();
-  if (!s.rain) stopSound();
-}
-
-function buildClouds(s) {
-  const box = $("clouds");
-  box.innerHTML = ""; clouds = [];
-  const list = [];
-  for (let i = 0; i < s.cloudCount; i++) list.push({ d: 0.3 + Math.random() * 0.7, sym: i % 2 ? "cl" : "cl2" });
-  list.sort((a, b) => a.d - b.d);   // الأبعد أولاً
-  for (const c of list) {
-    const el = document.createElement("div");
-    el.className = "cloud";
-    el.style.color = s.cloudColor;
-    el.style.opacity = (s.cloudOp * (0.55 + c.d * 0.45)).toFixed(2);
-    el.innerHTML = `<svg viewBox="0 0 200 100"><use href="#${c.sym}"/></svg>`;
-    box.appendChild(el);
-    clouds.push({ el, d: c.d, s: 0.7 + c.d * 0.8, x: Math.random() * (W + 300) - 200, y: 30 + Math.random() * H * 0.5 });
-  }
-}
-function buildStars(on) {
-  const box = $("stars"); box.innerHTML = "";
-  if (!on) return;
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement("span");
-    s.className = "star";
-    const z = rnd(1.5, 3.2);
-    s.style.left = rnd(0, 100) + "%"; s.style.top = rnd(0, 62) + "%";
-    s.style.width = s.style.height = z + "px";
-    s.style.animationDuration = rnd(2.5, 6) + "s";
-    s.style.animationDelay = -rnd(0, 6) + "s";
-    box.appendChild(s);
-  }
-}
-function buildGlassDrops(on) {
-  const box = $("glassDrops"); box.innerHTML = "";
-  if (!on || reduceMotion) return;
-  for (let i = 0; i < 12; i++) {
-    const d = document.createElement("div");
-    d.className = "gd";
-    const w = rnd(8, 14);
-    d.style.left = rnd(0, 96) + "%"; d.style.top = rnd(0, 60) + "%";
-    d.style.width = w + "px"; d.style.height = rnd(10, 18) + "px";
-    d.style.animationDuration = rnd(6, 12) + "s";
-    d.style.animationDelay = -rnd(0, 10) + "s";
-    box.appendChild(d);
-  }
+  $("soundBtn").textContent = soundOn ? "🎧 الصوت مفعّل" : "🎧 صوت المطر";
+  toast(soundOn ? "🎧 صوت المطر مفعّل أثناء المطر" : "🎧 تم إيقاف الصوت");
 }
 
 /* ---------- الحفظ ---------- */
 function getPlaces() { return JSON.parse(localStorage.getItem("places") || "[]"); }
 function setPlaces(p) { localStorage.setItem("places", JSON.stringify(p)); }
 function getMyGps() { return JSON.parse(localStorage.getItem("myGps") || "null"); }
-
 function renderChips() {
   $("chips").innerHTML = getPlaces().map((p, i) =>
     `<span class="chip" data-i="${i}">📍 ${p.title}<b data-del="${i}">×</b></span>`).join("");
@@ -529,12 +370,8 @@ function savePlace() {
 }
 $("chips").addEventListener("click", e => {
   const del = e.target.closest("[data-del]");
-  if (del) {
-    const places = getPlaces(); places.splice(Number(del.dataset.del), 1);
-    setPlaces(places); renderChips(); return;
-  }
-  const chip = e.target.closest(".chip");
-  if (!chip) return;
+  if (del) { const p = getPlaces(); p.splice(Number(del.dataset.del), 1); setPlaces(p); renderChips(); return; }
+  const chip = e.target.closest(".chip"); if (!chip) return;
   const p = getPlaces()[chip.dataset.i];
   localStorage.setItem("lastPlace", JSON.stringify({ type: "city", ...p }));
   loadWeather(p.lat, p.lon, p.title);
@@ -547,8 +384,8 @@ function getMyLocation(force = false) {
     localStorage.setItem("lastPlace", JSON.stringify({ type: "gps", ...saved }));
     return loadWeather(saved.lat, saved.lon, "موقعي");
   }
-  if (!navigator.geolocation) { $("heroIn").innerHTML = `<div class="status">متصفحك لا يدعم تحديد الموقع</div>`; return; }
-  $("heroIn").innerHTML = `<div class="status">جارٍ تحديد موقعك...</div>`;
+  if (!navigator.geolocation) { $("main").innerHTML = `<div class="status">متصفحك لا يدعم تحديد الموقع</div>`; return; }
+  $("main").innerHTML = `<div class="status">جارٍ تحديد موقعك...</div>`;
   navigator.geolocation.getCurrentPosition(
     p => {
       const gps = { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) };
@@ -556,16 +393,14 @@ function getMyLocation(force = false) {
       localStorage.setItem("lastPlace", JSON.stringify({ type: "gps", ...gps }));
       loadWeather(gps.lat, gps.lon, "موقعي");
     },
-    () => { $("heroIn").innerHTML = `<div class="status">فعّل إذن الموقع وأعد المحاولة.</div>`; },
+    () => { $("main").innerHTML = `<div class="status">فعّل إذن الموقع وأعد المحاولة.</div>`; },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 }
   );
 }
 
 /* ---------- البحث ---------- */
-let foundList = [];
 async function searchCity() {
-  const name = $("q").value.trim();
-  if (!name) return;
+  const name = $("q").value.trim(); if (!name) return;
   $("results").innerHTML = "جارٍ البحث...";
   try {
     const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=ar&format=json`);
@@ -577,8 +412,7 @@ async function searchCity() {
   } catch (e) { $("results").innerHTML = "تعذر البحث، تحقق من الإنترنت"; }
 }
 $("results").addEventListener("click", e => {
-  const el = e.target.closest(".result");
-  if (!el) return;
+  const el = e.target.closest(".result"); if (!el) return;
   const c = found[el.dataset.i];
   $("results").innerHTML = ""; $("q").value = "";
   localStorage.setItem("lastPlace", JSON.stringify({ type: "city", lat: c.latitude, lon: c.longitude, title: c.name }));
@@ -587,8 +421,12 @@ $("results").addEventListener("click", e => {
 $("searchBtn").addEventListener("click", searchCity);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") searchCity(); });
 $("myLoc").addEventListener("click", () => getMyLocation(true));
+$("saveBtn").addEventListener("click", savePlace);
+$("soundBtn").addEventListener("click", toggleSound);
+$("notifyBtn").addEventListener("click", enableNotify);
+$("detailsBtn").addEventListener("click", () => { const d = $("details"); d.style.display = d.style.display === "block" ? "none" : "block"; });
 
-/* ---------- قياس دقة النماذج ---------- */
+/* ---------- قياس دقة النماذج (يبقى كما هو) ---------- */
 function dayStr(offset) {
   const d = new Date(Date.now() + offset * 86400000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -635,25 +473,22 @@ function weightFor(id, scores) {
   return s ? 1 / (s.mae + 0.3) : 0.3;
 }
 function renderDetails(ok, scores, idx) {
-  const box = $("details");
-  const chips = ok.map(m => `<span class="mc">${m.name} ${round(m.d.hourly.temperature_2m[idx])}°</span>`).join("");
+  const chips = ok.map(m => `<div class="mrow"><span>${m.name}</span><span>${round(m.d.hourly.temperature_2m[idx])}°</span></div>`).join("");
   let table = "";
   if (scores) {
     const sorted = [...scores].sort((a, b) => a.mae - b.mae);
-    table = sorted.map((s, i) => `<div class="erow"><span>${i === 0 ? "🥇 " : ""}${s.name}</span><small>حرارة ±${s.mae.toFixed(1)}°</small><small>مطر ${s.rainAcc == null ? "--" : Math.round(s.rainAcc)}%</small></div>`).join("");
+    table = sorted.map((s, i) => `<div class="mrow"><span>${i === 0 ? "🥇 " : ""}${s.name}</span><span>حرارة ±${s.mae.toFixed(1)}° · مطر ${s.rainAcc == null ? "--" : Math.round(s.rainAcc)}%</span></div>`).join("");
   }
-  box.innerHTML = `<div class="section-title">🔍 تفاصيل النماذج</div>
-    <div>${chips}</div>
-    <div style="margin-top:12px">${table || '<div class="note">لا تتوفر بيانات أداء لهذا الموقع حالياً.</div>'}</div>
-    <div class="note">الأدق يأخذ وزناً أكبر في التوقع. الأرقام محسوبة من بيانات فعلية لآخر 7 أيام.</div>`;
+  $("details").innerHTML = `<div class="title">🔍 النماذج العشرة</div>${chips}
+    <div class="title" style="margin-top:12px">أداؤها في موقعك (آخر 7 أيام)</div>${table || '<div class="note">لا تتوفر بيانات أداء لهذا الموقع.</div>'}
+    <div class="note">الأدق يأخذ وزناً أكبر في التوقع.</div>`;
 }
-function toggleDetails() { $("details").style.display = $("details").style.display === "block" ? "none" : "block"; }
 
 /* ---------- جلب البيانات ---------- */
 async function fetchModel(lat, lon, modelId) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m` +
     `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m` +
-    `&models=${modelId}&timezone=auto&forecast_days=7`;
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&models=${modelId}&timezone=auto&forecast_days=7`;
   const r = await fetch(url);
   if (!r.ok) throw new Error("model failed");
   return r.json();
@@ -661,14 +496,12 @@ async function fetchModel(lat, lon, modelId) {
 
 async function loadWeather(lat, lon, title) {
   current = { lat, lon, title };
-  $("heroIn").innerHTML = `<div class="status">جارٍ تحليل النماذج...</div>`;
+  $("main").innerHTML = `<div class="status">جارٍ تحليل النماذج...</div>`;
   try {
     const evalP = evaluateModels(lat, lon);
     const settled = await Promise.allSettled(MODELS.map(m => fetchModel(lat, lon, m.id)));
     const scores = await evalP;
-    const ok = settled
-      .map((s, i) => s.status === "fulfilled" ? { id: MODELS[i].id, name: MODELS[i].name, d: s.value } : null)
-      .filter(Boolean);
+    const ok = settled.map((s, i) => s.status === "fulfilled" ? { id: MODELS[i].id, name: MODELS[i].name, d: s.value } : null).filter(Boolean);
     if (!ok.length) throw new Error("no data");
 
     const base = ok[0].d.hourly;
@@ -682,8 +515,7 @@ async function loadWeather(lat, lon, title) {
       const probs = ok.map(m => m.d.hourly.precipitation_probability?.[i]).filter(v => v != null);
       const codes = ok.map(m => m.d.hourly.weather_code?.[i]);
       return {
-        t,
-        temp: wmean(tp),
+        t, temp: wmean(tp),
         tmin: temps.length ? Math.min(...temps) : null,
         tmax: temps.length ? Math.max(...temps) : null,
         spread: temps.length ? Math.max(...temps) - Math.min(...temps) : 0,
@@ -710,99 +542,110 @@ async function loadWeather(lat, lon, title) {
       });
     }
 
+    // الأيام: تجميع من الساعات المصححة
+    const dayGroups = {};
+    hours.forEach(h => { const d = h.t.slice(0, 10); (dayGroups[d] = dayGroups[d] || []).push(h); });
+    const days = Object.keys(dayGroups).map(d => {
+      const g = dayGroups[d];
+      const noon = g[Math.min(12, g.length - 1)];
+      return {
+        date: d,
+        max: Math.max(...g.map(h => h.tmax)),
+        min: Math.min(...g.map(h => h.tmin)),
+        rain: Math.max(...g.map(h => h.rain)),
+        code: displayCode(noon)
+      };
+    });
+    lastDays = days;
+
     const now = hours[idx];
     const shown = displayCode(now);
     const hr = new Date(now.t).getHours();
     const night = hr >= 19 || hr < 5;
-    const dawn = hr >= 5 && hr < 7;
-    const dusk = hr >= 17 && hr < 19;
-    const rain = isRainCode(shown);
-    applyScene(buildScene(shown, now, night, dawn, dusk, rain));
+    const sceneState = buildSceneState(shown, now, night);
+    buildScene(sceneState);
+    windTarget = sceneState.wind;
 
     const [conf, cls] = confidence(now.spread);
     const [desc, icon] = WMO[shown] || ["غير معروف", "🌡️"];
-    const later = hours[Math.min(idx + 6, hours.length - 1)];
-    const diff = later.temp - now.temp;
-    const trend = diff >= 3 ? `📈 +${round(diff)}° خلال 6 س` : diff <= -3 ? `📉 ${round(diff)}° خلال 6 س` : `➖ حرارة ثابتة`;
+    const today = days[0];
+    const dt = new Date(now.t);
+    const dateLabel = `${DAYS[dt.getDay()]}، ${dt.getDate()} ${MONTHS[dt.getMonth()]}`;
     const rs = rainStatus(hours, idx);
 
-    $("heroIn").innerHTML = `
-      <div class="z1 city">📍 ${title}</div>
-      <div class="z2 temp">${round(now.temp)}°</div>
-      <div class="z1 icon">${icon}</div>
-      <div class="z1 desc">${desc}</div>
-      <div class="z1 pills">
-        <span class="pill">${rs.icon} ${rs.text}</span>
-        <span class="pill">${trend}</span>
+    $("main").innerHTML = `
+      <div class="hero-top">
+        <div>
+          <div class="hero-date">${dateLabel}</div>
+          <div class="hero-cond">${desc}</div>
+          <div class="hero-cond" style="font-size:.9rem">📍 ${title}</div>
+        </div>
       </div>
-      <div class="z1"><span class="badge ${cls}" title="مدى اتفاق النماذج">${conf}</span></div>
-      <div class="z1 stats">
-        <div class="stat"><b>${round(now.feel)}°</b><span>🌡️ يشعر</span></div>
-        <div class="stat"><b>${round(now.hum)}%</b><span>💧 رطوبة</span></div>
-        <div class="stat"><b>${round(now.wind)}</b><span>💨 كم/س</span></div>
+      <div class="hero-main">
+        <div class="hero-temp">${round(now.temp)}°<small>/${round(today.min)}°</small></div>
+        <div class="hero-icon">${icon}</div>
       </div>
-      <div class="z1 btns">
-        <button class="ib" title="تحديث" onclick="refresh()">🔄</button>
-        <button class="ib" title="حفظ المكان" onclick="savePlace()">⭐</button>
-        <button class="ib" title="إشعارات المطر" onclick="enableNotify()">🔔</button>
-        <button class="ib" title="صوت المطر" onclick="toggleSound()">🎧</button>
-        <button class="ib" title="تفاصيل النماذج" onclick="toggleDetails()">🔍</button>
-      </div>`;
+      <span class="badge ${cls}" title="مدى اتفاق النماذج">${conf}</span>
+      <div style="font-size:.92rem;color:#3c4043;margin-top:8px">${rs.icon} ${rs.text} · ${trendText(hours, idx)}</div>
+      <div class="scene"><div id="sceneHost" style="position:absolute;inset:0"></div></div>`;
+
+    // المشهد يُضاف بعد إنشاء البطاقة
+    scene.key = "";
+    buildScene(sceneState);
 
     renderHourly(hours, idx);
-    renderDaily(hours);
+    renderDays(days);
+    renderMetrics(now, hours, idx);
     renderDetails(ok, scores, idx);
     lastHours = hours;
+    if (soundOn && sceneState.rain) startSound(); else stopSound();
     checkRainNotify(hours, idx, title);
   } catch (e) {
-    $("heroIn").innerHTML = `<div class="status">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
+    $("main").innerHTML = `<div class="status">تعذر جلب البيانات. تحقق من الإنترنت.</div>`;
   }
 }
 
-// بناء وصف المشهد من بيانات الطقس الفعلية فقط
-function buildScene(shown, now, night, dawn, dusk, rain) {
-  const cover = rain ? 0.95 : ({ 0: .05, 1: .25, 2: .5, 3: .9, 45: .85, 48: .85 }[shown] ?? .6);
+function trendText(hours, idx) {
+  const later = hours[Math.min(idx + 6, hours.length - 1)];
+  const diff = later.temp - hours[idx].temp;
+  if (diff >= 3) return `ترتفع الحرارة إلى ${round(later.temp)}° خلال 6 س`;
+  if (diff <= -3) return `تنخفض الحرارة إلى ${round(later.temp)}° خلال 6 س`;
+  return `حرارة ثابتة تقريباً`;
+}
+
+function buildSceneState(shown, now, night) {
+  const rain = isRainCode(shown);
+  const cover = rain ? .95 : ({ 0: .05, 1: .2, 2: .5, 3: .9, 45: .85, 48: .85 }[shown] ?? .6);
+  const hr = new Date(now.t).getHours();
+  const dawn = hr >= 5 && hr < 7, dusk = hr >= 17 && hr < 19;
   let sky;
-  if (rain) sky = "rain";
-  else if (night) sky = "night";
-  else if (cover >= .6) sky = "cloudy";
-  else if (dawn) sky = "dawn";
-  else if (dusk) sky = "dusk";
-  else sky = "day";
-  const palette = PAL[sky] || PAL.day;
-  const cloudTone = {
-    rain: ["#2a3950", .9], night: ["#2b3a5c", .55], dusk: ["#ffd9bd", .85],
-    cloudy: ["#e6edf3", .9], dawn: ["#ffffff", .8], day: ["#ffffff", .85]
-  }[sky];
+  if (night) sky = rain ? "linear-gradient(#0b1424,#1d2c44)" : "linear-gradient(#050b1f,#15306a)";
+  else if (rain) sky = "linear-gradient(#56697f,#8fa3b5)";
+  else if (cover >= .7) sky = "linear-gradient(#9aaebb,#c8d5df)";
+  else if (dawn || dusk) sky = "linear-gradient(#5d7fc4,#ffc89a)";
+  else sky = "linear-gradient(#5fb0ff,#bfe6ff)";
   return {
-    c1: palette[0], c2: palette[1], sky, night, rain,
+    kind: rain ? "rain" : night ? "night" : cover >= .7 ? "cloudy" : "day",
+    sky, night, rain,
+    sun: !night && !rain && cover < .8,
     thunder: shown >= 95 && shown <= 99,
-    cover,
-    cloudCount: Math.max(2, Math.round(2 + cover * 6)),
-    cloudColor: cloudTone[0], cloudOp: cloudTone[1],
-    sun: !night && !rain && cover < .9,
-    sunOpacity: cover <= .5 ? 1 : .55,
-    warm: dawn || dusk,
-    intensity: rain ? Math.max(.4, now.rainShare) : 0,
+    cloudCount: Math.max(2, Math.round(2 + cover * 4)),
+    cloudColor: night ? "#2b3a5c" : rain ? "#3e4e66" : cover >= .7 ? "#eef3f7" : "#ffffff",
+    intensity: rain ? Math.max(.3, now.rainShare) : 0,
     wind: clamp(((now.wind || 0) - 5) / 35, 0, 1)
   };
 }
 
-// لا يُعرض "مطر" إلا إذا اتفقت أغلبية النماذج
 function displayCode(h) {
   if (isRainCode(h.code) && h.rainShare < 0.4) return h.rainShare >= 0.2 ? 2 : 3;
   return h.code;
 }
-
 function rainStatus(hours, idx) {
   const next = hours.slice(idx, idx + 12);
   const strong = next.find(h => h.rainShare >= 0.6);
   const mid = next.find(h => h.rainShare >= 0.4 && h.rainShare < 0.6);
-  if (strong) {
-    const left = next.indexOf(strong);
-    return { icon: "☔", text: left === 0 ? `مطر الآن ${round(strong.rain)}%` : `مطر بعد ${left} س ${round(strong.rain)}%` };
-  }
-  if (mid) return { icon: "🌦️", text: `احتمال بعد ${next.indexOf(mid)} س` };
+  if (strong) { const left = next.indexOf(strong); return { icon: "☔", text: left === 0 ? "مطر الآن" : `مطر بعد ${left} س` }; }
+  if (mid) return { icon: "🌦️", text: `احتمال مطر بعد ${next.indexOf(mid)} س` };
   return { icon: "☀️", text: "لا مطر متوقع" };
 }
 
@@ -810,50 +653,74 @@ function rainStatus(hours, idx) {
 function renderHourly(hours, idx) {
   const cards = hours.slice(idx, idx + 24).map((h, k) => {
     const [, ic] = WMO[displayCode(h)] || ["", "🌡️"];
-    return `<div class="hc" data-k="${idx + k}">
-      <div class="t">${k === 0 ? "الآن" : h.t.slice(11, 16)}</div>
+    return `<div class="hr" data-k="${idx + k}">
+      <div class="t">${k === 0 ? "الآن" : h.t.slice(11, 13) + " " + (Number(h.t.slice(11, 13)) >= 12 ? "م" : "ص")}</div>
       <div class="i">${ic}</div>
       <div class="d">${round(h.temp)}°</div>
-      <div class="bar"><i style="--h:${Math.round(h.rainShare * 100)}%"></i></div>
-      <div class="r">💧${round(h.rain)}%</div>
+      <div class="p">${h.rainShare >= .4 ? "💧" + round(h.rain) + "%" : ""}</div>
     </div>`;
   }).join("");
-  $("hourly").style.display = "block";
-  $("hourly").innerHTML = `<div class="section-title">⏱️ الساعات القادمة</div>
-    <div class="strip">${cards}</div>
-    <div class="hdetail" id="hdetail">اضغط أي ساعة لتفاصيلها</div>`;
+  $("hourlyCard").style.display = "block";
+  $("hourlyCard").innerHTML = `<div class="hours">${cards}</div><div class="hdetail" id="hdetail">اضغط أي ساعة لتفاصيلها</div>`;
 }
-$("hourly").addEventListener("click", e => {
-  const card = e.target.closest(".hc");
-  if (!card || !lastHours) return;
-  document.querySelectorAll(".hc.sel").forEach(c => c.classList.remove("sel"));
+$("hourlyCard").addEventListener("click", e => {
+  const card = e.target.closest(".hr"); if (!card || !lastHours) return;
+  document.querySelectorAll(".hr.sel").forEach(c => c.classList.remove("sel"));
   card.classList.add("sel");
   const h = lastHours[Number(card.dataset.k)];
   const [dd, di] = WMO[displayCode(h)] || ["الطقس", "🌡️"];
-  $("hdetail").textContent = `${di} ${h.t.slice(11, 16)} · ${dd} · ${round(h.temp)}° · 💨 ${round(h.wind)} كم/س · 💧 ${Math.round(h.rainShare * 100)}% من النماذج تتوقع مطراً`;
-  buzz(8);
+  $("hdetail").textContent = `${di} ${h.t.slice(11, 16)} · ${dd} · ${round(h.temp)}° · الرياح ${round(h.wind)} كم/س · احتمال مطر ${Math.round(h.rainShare * 100)}%`;
+  buzz(6);
 });
 
 /* ---------- الأيام ---------- */
-function renderDaily(hours) {
-  const groups = {};
-  hours.forEach(h => { const d = h.t.slice(0, 10); (groups[d] = groups[d] || []).push(h); });
-  const rows = Object.keys(groups).map((d, i) => {
-    const g = groups[d];
-    const max = Math.max(...g.map(h => h.tmax));
-    const min = Math.min(...g.map(h => h.tmin));
-    const rain = Math.max(...g.map(h => h.rain));
-    const noon = g[Math.min(12, g.length - 1)];
-    const [, di] = WMO[displayCode(noon)] || ["", "🌡️"];
-    const name = i === 0 ? "اليوم" : DAYS[new Date(d).getDay()];
-    return `<div class="dr">
-      <span>${name}</span>
-      <span class="ic">${di}</span>
-      <span class="temps">${round(max)}° / ${round(min)}° <span class="rn">💧${round(rain)}%</span></span>
+function renderDays(days) {
+  $("days").style.display = "flex";
+  $("days").innerHTML = days.map((d, i) => {
+    const dt = new Date(d.date);
+    const name = i === 0 ? "اليوم" : DAYS[dt.getDay()];
+    const [, ic] = WMO[d.code] || ["", "🌡️"];
+    return `<div class="day ${i === selDay ? "sel" : ""}" data-i="${i}">
+      <div class="n">${name}</div>
+      <div class="i">${ic}</div>
+      <div class="t">${round(d.max)}° / ${round(d.min)}°</div>
+      <div class="p">💧${round(d.rain)}%</div>
     </div>`;
   }).join("");
-  $("daily").style.display = "block";
-  $("daily").innerHTML = `<div class="section-title">📅 7 أيام</div>${rows}`;
+}
+$("days").addEventListener("click", e => {
+  const el = e.target.closest(".day"); if (!el || !lastDays) return;
+  selDay = Number(el.dataset.i);
+  renderDays(lastDays);
+  buzz(6);
+});
+
+/* ---------- التفاصيل: أمطار ورياح ورطوبة ---------- */
+function renderMetrics(now, hours, idx) {
+  const day = lastDays ? lastDays[selDay] : null;
+  const rainPct = day ? round(day.rain) : round(now.rain);
+  const wind = round(now.wind);
+  const hum = round(now.hum);
+  $("metrics").style.display = "block";
+  $("metrics").innerHTML = `
+    <div class="metric" onclick="this.classList.toggle('open')">
+      <div class="mi">🌧️</div>
+      <div class="mt">الأمطار<small>احتمال المطر لليوم المختار</small>
+        <div class="more">النماذج المتفقة على مطر الآن: ${Math.round(now.rainShare * 100)}%</div></div>
+      <div class="mv">${rainPct}%</div>
+    </div>
+    <div class="metric" onclick="this.classList.toggle('open')">
+      <div class="mi">💨</div>
+      <div class="mt">الرياح<small>سرعة الرياح الآن</small>
+        <div class="more">تتحرك الأشجار والسحب حسب هذه القيمة، وتظهر الأوراق عند الرياح القوية.</div></div>
+      <div class="mv">${wind} كم/س</div>
+    </div>
+    <div class="metric" onclick="this.classList.toggle('open')">
+      <div class="mi">💧</div>
+      <div class="mt">الرطوبة<small>نسبة الرطوبة الآن</small>
+        <div class="more">الإحساس بالحرارة ${round(now.feel)}°.</div></div>
+      <div class="mv">${hum}%</div>
+    </div>`;
 }
 
 /* ---------- إشعارات المطر ---------- */
@@ -881,61 +748,27 @@ function checkRainNotify(hours, idx, title) {
 }
 
 /* ---------- التحديث ---------- */
-function refresh() {
-  if (current) return loadWeather(current.lat, current.lon, current.title);
-  return getMyLocation();
-}
+function refresh() { if (current) return loadWeather(current.lat, current.lon, current.title); return getMyLocation(); }
 setInterval(() => { if (current && !document.hidden) loadWeather(current.lat, current.lon, current.title); }, REFRESH_EVERY);
-
-/* ---------- ثلاثية الأبعاد: ميل بالماوس أو بالهاتف ---------- */
-function tilt(x, y) { $("heroIn").style.transform = `rotateY(${x}deg) rotateX(${y}deg)`; }
-if (!reduceMotion) {
-  $("hero").addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    const r = $("hero").getBoundingClientRect();
-    tilt(((e.clientX - r.left) / r.width - .5) * 14, -((e.clientY - r.top) / r.height - .5) * 10);
-  });
-  $("hero").addEventListener("pointerleave", () => tilt(0, 0));
-  window.addEventListener("deviceorientation", e => {
-    if (e.gamma == null) return;
-    tilt(clamp(e.gamma / 3, -8, 8), clamp((e.beta - 45) / 4, -8, 8));
-  });
-}
 
 /* ---------- السحب للتحديث ---------- */
 let startY = 0, pulling = false, dist = 0;
 const ptr = $("ptr");
-document.addEventListener("touchstart", e => {
-  pulling = window.scrollY === 0; startY = e.touches[0].clientY; dist = 0;
-}, { passive: true });
+document.addEventListener("touchstart", e => { pulling = window.scrollY === 0; startY = e.touches[0].clientY; dist = 0; }, { passive: true });
 document.addEventListener("touchmove", e => {
   if (!pulling) return;
-  const dy = e.touches[0].clientY - startY;
-  if (dy <= 0) return;
-  dist = Math.min(dy * 0.5, 90);
-  ptr.style.transform = `translate(-50%, ${dist}px)`;
-  ptr.style.opacity = dist > 20 ? 1 : 0;
+  const dy = e.touches[0].clientY - startY; if (dy <= 0) return;
+  dist = Math.min(dy * .5, 90);
+  ptr.style.transform = `translate(-50%, ${dist}px)`; ptr.style.opacity = dist > 20 ? 1 : 0;
 }, { passive: true });
 document.addEventListener("touchend", () => {
-  if (!pulling) return;
-  pulling = false;
-  if (dist >= 60) {
-    buzz(20); ptr.textContent = "جارٍ التحديث...";
-    refresh().finally(() => { ptr.textContent = "↓ اسحب للتحديث"; });
-  }
+  if (!pulling) return; pulling = false;
+  if (dist >= 60) { buzz(20); ptr.textContent = "جارٍ التحديث..."; refresh().finally(() => ptr.textContent = "↓ اسحب للتحديث"); }
   ptr.style.transform = "translate(-50%, -80px)"; ptr.style.opacity = 0; dist = 0;
 });
 
 /* ---------- البدء ---------- */
-treeEls = [...$("trees").querySelectorAll(".tg")];
 renderChips();
-applyScene({
-  c1: PAL.day[0], c2: PAL.day[1], sky: "day", night: false, rain: false, thunder: false,
-  cover: .2, cloudCount: 3, cloudColor: "#ffffff", cloudOp: .85,
-  sun: true, sunOpacity: 1, warm: false, intensity: 0, wind: 0
-});
-requestAnimationFrame(frame);
-
 const last = JSON.parse(localStorage.getItem("lastPlace") || "null");
 if (last) loadWeather(last.lat, last.lon, last.type === "gps" ? "موقعي" : last.title);
 else getMyLocation();
