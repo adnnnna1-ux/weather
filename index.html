@@ -47,7 +47,7 @@ body { font-family: "Tajawal", system-ui, sans-serif; color: #202124; background
 .hr .p { font-size: .75rem; color: #1a73e8; font-weight: 700; }
 .hdetail { font-size: .9rem; color: #3c4043; text-align: center; min-height: 20px; margin-top: 4px; }
 
-.scene { position: relative; height: 220px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; background: linear-gradient(#4f9dff, #bfe6ff 70%); }
+.scene { position: relative; height: 220px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; background: linear-gradient(#4f9dff, #cfeaff 70%); }
 .scene canvas { display: block; width: 100% !important; height: 100% !important; }
 .scene-css { position: absolute; inset: 0; }
 .scene-css .sun { position: absolute; top: 18px; right: 40px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7c2, #ffd23f 60%, #ffb020); box-shadow: 0 0 46px 18px rgba(255,220,90,.5); animation: pulse 5s ease-in-out infinite; }
@@ -146,13 +146,14 @@ const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء
 const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const EVAL_TTL = 6 * 3600 * 1000;
 const REFRESH_EVERY = 15 * 60 * 1000;
+const WET_MM = 0.2;
 
 const $ = id => document.getElementById(id);
-const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let current = null, found = [], lastHours = null, lastDays = null, selDay = 0, soundOn = false, audioNode = null, audioCtx = null;
 
 /* ---------- أدوات ---------- */
 function round(v) { return v == null ? "--" : Math.round(v); }
+function mm(v) { return Math.round((v || 0) * 10) / 10; }
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function median(arr) {
@@ -197,7 +198,7 @@ function hasWebGL() {
 function buildCssScene(s) {
   const host = $("sceneHost");
   if (!host) return;
-  const sky = s.night ? "linear-gradient(#050b1f,#15306a)" : s.rain ? "linear-gradient(#56697f,#8fa3b5)" : s.cover >= .7 ? "linear-gradient(#9aaebb,#c8d5df)" : "linear-gradient(#4f9dff,#bfe6ff)";
+  const sky = s.night ? "linear-gradient(#050b1f,#15306a)" : s.rain ? "linear-gradient(#56697f,#8fa3b5)" : s.cover >= .7 ? "linear-gradient(#9aaebb,#c8d5df)" : "linear-gradient(#4f9dff,#cfeaff)";
   let html = `<div class="scene-css" style="background:${sky}">`;
   if (s.sun) html += `<div class="sun"></div>`;
   if (s.night) html += `<div class="moon"></div>`;
@@ -210,7 +211,6 @@ function buildCssScene(s) {
   host.innerHTML = html;
 }
 
-// نبني قماش الغيوم والعشب والأوراق كقوام (Texture) مرسوم برمجياً
 function makeCanvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   draw(c.getContext("2d"), w, h);
@@ -219,34 +219,41 @@ function makeCanvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
   t.repeat.set(repeatX, repeatY);
   return t;
 }
+// عشب بطبقات ألوان وتفاصيل صغيرة
 function grassTexture() {
   return makeCanvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = "#5f9e3e"; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 3000; i++) {
+    g.fillStyle = "#4f8a34"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) {
       const x = Math.random() * w, y = Math.random() * h;
-      g.fillStyle = `hsla(${95 + Math.random() * 30},${45 + Math.random() * 25}%,${28 + Math.random() * 22}%,${.5 + Math.random() * .4})`;
-      g.fillRect(x, y, 1 + Math.random() * 2, 3 + Math.random() * 5);
+      g.fillStyle = `hsla(${88 + Math.random() * 25},${35 + Math.random() * 20}%,${22 + Math.random() * 18}%,.6)`;
+      g.fillRect(x, y, 1, 3 + Math.random() * 4);
     }
-  }, 14, 6);
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(${200 + Math.random() * 40},${200 + Math.random() * 40},${120},.6)`;
+      g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1.2, 0, 6.283); g.fill();
+    }
+  }, 16, 6);
 }
 function leafTexture() {
   return makeCanvasTexture(128, 128, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    for (let i = 0; i < 260; i++) {
-      const x = Math.random() * w, y = Math.random() * h, r = 4 + Math.random() * 9;
-      g.fillStyle = `hsla(${100 + Math.random() * 35},${50 + Math.random() * 25}%,${25 + Math.random() * 30}%,.95)`;
+    for (let i = 0; i < 220; i++) {
+      const x = Math.random() * w, y = Math.random() * h, r = 3 + Math.random() * 7;
+      g.fillStyle = `hsla(${96 + Math.random() * 30},${40 + Math.random() * 25}%,${24 + Math.random() * 26}%,.95)`;
       g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
     }
   });
 }
+// سحابة ناعمة بتظليل: أعلى أبيض ساطع وأسفل رمادي أزرق
 function cloudTexture() {
   return makeCanvasTexture(256, 128, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++) {
-      const x = Math.random() * w, y = Math.random() * h, r = 20 + Math.random() * 40;
-      const grd = g.createRadialGradient(x, y, 0, x, y, r);
-      grd.addColorStop(0, "rgba(255,255,255,.9)");
-      grd.addColorStop(1, "rgba(255,255,255,0)");
+    for (let i = 0; i < 46; i++) {
+      const x = 30 + Math.random() * (w - 60), y = 30 + Math.random() * (h - 60), r = 18 + Math.random() * 30;
+      const grd = g.createRadialGradient(x, y - r * .3, 0, x, y, r);
+      grd.addColorStop(0, "rgba(255,255,255,.95)");
+      grd.addColorStop(.6, "rgba(235,242,250,.6)");
+      grd.addColorStop(1, "rgba(200,215,230,0)");
       g.fillStyle = grd; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
     }
   });
@@ -267,28 +274,29 @@ function initScene3D() {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xbfe6ff, 60, 170);
-  const camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 500);
-  camera.position.set(0, 9, 62);
+  scene.fog = new THREE.Fog(0xcfeaff, 70, 190);
+  const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 500);
+  camera.position.set(0, 10, 66);
   camera.lookAt(0, 6, 0);
 
-  // إضاءة: سماء + شمس موجّهة بظلال
-  const hemi = new THREE.HemisphereLight(0xdff3ff, 0x3f7a2a, 0.85);
+  // الإضاءة: سماء + شمس موجّهة بظلال ناعمة
+  const hemi = new THREE.HemisphereLight(0xe6f5ff, 0x3a6b26, 0.8);
   scene.add(hemi);
-  const sunLight = new THREE.DirectionalLight(0xfff1c4, 1.2);
-  sunLight.position.set(-30, 45, 30);
+  const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.25);
+  sunLight.position.set(-35, 50, 30);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
-  sunLight.shadow.camera.left = -60; sunLight.shadow.camera.right = 60;
-  sunLight.shadow.camera.top = 60; sunLight.shadow.camera.bottom = -60;
-  sunLight.shadow.camera.far = 150;
+  sunLight.shadow.camera.left = -70; sunLight.shadow.camera.right = 70;
+  sunLight.shadow.camera.top = 70; sunLight.shadow.camera.bottom = -70;
+  sunLight.shadow.camera.far = 160;
   sunLight.shadow.bias = -0.0008;
+  sunLight.shadow.radius = 4;
   scene.add(sunLight);
   scene.add(sunLight.target);
 
   // الأرض: عشب بملمس وتضاريس ناعمة
   const grass = grassTexture();
-  const groundGeo = new THREE.PlaneGeometry(300, 110, 60, 20);
+  const groundGeo = new THREE.PlaneGeometry(320, 120, 80, 24);
   const pos = groundGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i);
@@ -301,18 +309,19 @@ function initScene3D() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // البحيرة: سطح عاكس بتلألؤ
+  // البحيرة: سطح عاكس
   const lake = new THREE.Mesh(new THREE.CircleGeometry(12, 48),
-    new THREE.MeshStandardMaterial({ color: 0x3fa9e0, roughness: .12, metalness: .25, transparent: true, opacity: .92 }));
+    new THREE.MeshStandardMaterial({ color: 0x2f8fc9, roughness: .08, metalness: .35, transparent: true, opacity: .9 }));
   lake.rotation.x = -Math.PI / 2; lake.scale.set(1.9, 1, 1); lake.position.set(14, -9.3, 9);
   lake.receiveShadow = true;
   scene.add(lake);
+  S3.lake = lake;
 
-  // الأشجار: جذع بتدرج ووسط تاج من كتل أوراق متعددة
+  // الأشجار: جذع بتدرج وتاج من كتل أوراق
   const leafTex = leafTexture();
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: .9 });
-  const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, color: 0x6fd46a, roughness: .8, alphaTest: .35, side: THREE.DoubleSide });
-  const leafMat2 = new THREE.MeshStandardMaterial({ map: leafTex, color: 0x3fae55, roughness: .8, alphaTest: .35, side: THREE.DoubleSide });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5e3d22, roughness: .9 });
+  const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, color: 0x4fa84e, roughness: .85, alphaTest: .35, side: THREE.DoubleSide });
+  const leafMat2 = new THREE.MeshStandardMaterial({ map: leafTex, color: 0x2f8a40, roughness: .85, alphaTest: .35, side: THREE.DoubleSide });
   const trees = [];
   [[-34, 2, 0], [-22, 4, -4], [-10, 1, 2], [20, 3, -2], [32, 1, 2], [-44, 5, -6], [-4, 6, -3], [42, 4, -5]].forEach(([x, z, k], i) => {
     const g = new THREE.Group();
@@ -333,10 +342,10 @@ function initScene3D() {
   // الشمس
   const glowTex = makeGlowTexture();
   const sun = new THREE.Group();
-  sun.add(new THREE.Mesh(new THREE.SphereGeometry(5, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffd23f })));
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sun.add(new THREE.Mesh(new THREE.SphereGeometry(5, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffd83f })));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffeaa0, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.scale.set(40, 40, 1); sun.add(glow);
-  sun.position.set(22, 22, -30);
+  sun.position.set(22, 24, -30);
   scene.add(sun);
 
   // القمر
@@ -355,21 +364,21 @@ function initScene3D() {
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 }));
   scene.add(stars);
 
-  // السحب الحجمية: كل سحابة طبقات من كتل بقوام ناعم
+  // السحب الحجمية: طبقات من بقع ناعمة بتظليل
   const cloudTex = cloudTexture();
   const cloudGroup = new THREE.Group();
   const clouds = [];
-  for (let c = 0; c < 7; c++) {
+  for (let c = 0; c < 6; c++) {
     const cg = new THREE.Group();
-    const n = 7 + Math.floor(Math.random() * 4);
+    const n = 8 + Math.floor(Math.random() * 4);
     for (let k = 0; k < n; k++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, color: 0xffffff, transparent: true, opacity: .85, depthWrite: false }));
-      const s = rnd(7, 12);
-      sp.scale.set(s, s * .65, 1);
-      sp.position.set(k * 3.6 - n * 1.8 + rnd(-.8, .8), rnd(-.6, 1.4) + (k % 2) * .8, rnd(-1.5, 1.5));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, color: 0xffffff, transparent: true, opacity: .8, depthWrite: false }));
+      const s = rnd(8, 13);
+      sp.scale.set(s, s * .55, 1);
+      sp.position.set(k * 3.2 - n * 1.6 + rnd(-.6, .6), rnd(-.4, 1.2) + (k % 2) * .9, rnd(-1.5, 1.5));
       cg.add(sp);
     }
-    cg.position.set(rnd(-60, 60), rnd(14, 26), rnd(-45, -15));
+    cg.position.set(rnd(-60, 60), rnd(16, 28), rnd(-50, -20));
     cg.userData.spd = rnd(0.6, 1.4);
     cloudGroup.add(cg); clouds.push(cg);
   }
@@ -434,17 +443,16 @@ function loop3D(t) {
   for (const key of ["sun", "rain", "night", "wind", "clouds"]) st[key] += (tg[key] - st[key]) * k;
   const wind = st.wind;
 
-  // الشمس والليل والإضاءة
   S3.sun.visible = st.night < .5 && st.sun > .02;
   S3.sun.scale.setScalar(0.6 + st.sun * .4);
   S3.sunLight.intensity = (0.3 + (1 - st.night) * 1.0 * (1 - st.rain * .6)) * (0.4 + st.sun * .6);
   S3.hemi.intensity = 0.4 + (1 - st.night) * 0.6 - st.rain * .15;
-  S3.hemi.color.setHex(st.night > .5 ? 0x2a3f7a : 0xdff3ff);
-  S3.scene.fog.color.setHex(st.night > .5 ? 0x0a1830 : st.rain > .5 ? 0x7f93a8 : 0xbfe6ff);
+  S3.hemi.color.setHex(st.night > .5 ? 0x2a3f7a : 0xe6f5ff);
+  S3.scene.fog.color.setHex(st.night > .5 ? 0x0a1830 : st.rain > .5 ? 0x7f93a8 : 0xcfeaff);
   S3.moon.visible = st.night > .5;
   S3.stars.material.opacity = st.night * .9;
-  S3.ground.material.color.setHex(st.night > .5 ? 0x6a8a6a : st.rain > .5 ? 0x9ab59a : 0xffffff);
-  S3.lake = S3.lake || null;
+  S3.ground.material.color.setHex(st.night > .5 ? 0x6a8a6a : st.rain > .5 ? 0xa9bfa9 : 0xffffff);
+  S3.lake.material.color.setHex(st.night > .5 ? 0x1b4a6e : st.rain > .5 ? 0x4f7f9a : 0x2f8fc9);
 
   // السحب: السرعة تتناسب مع الرياح، والكثافة مع تغطية السماء
   S3.clouds.forEach((c, i) => {
@@ -456,7 +464,7 @@ function loop3D(t) {
 
   // الأشجار: تتمايل حسب الرياح
   const tt = t / 1000;
-  S3.trees.forEach(g => { g.rotation.z = Math.sin(tt * (1.2 + wind * 2) + g.userData.phase) * (0.03 + wind * 0.12); });
+  S3.trees.forEach(g => { g.rotation.z = Math.sin(tt * (1.2 + wind * 2) + g.userData.phase) * (0.02 + wind * 0.09); });
 
   // المطر
   S3.rain.material.opacity = st.rain * .7;
@@ -475,13 +483,11 @@ function loop3D(t) {
     S3.rain.geometry.attributes.position.needsUpdate = true;
   }
 
-  // البرق
   if (S3.target.thunder && t > S3.nextFlash) { S3.flash.intensity = 6; S3.nextFlash = t + 4000 + Math.random() * 6000; }
   S3.flash.intensity *= 0.85;
 
-  // حركة كاميرا خفيفة
   S3.camera.position.x = Math.sin(tt * .15) * 2.5;
-  S3.camera.position.y = 9 + Math.sin(tt * .21) * .4;
+  S3.camera.position.y = 10 + Math.sin(tt * .21) * .4;
   S3.camera.lookAt(0, 6, 0);
 
   S3.renderer.render(S3.scene, S3.camera);
@@ -639,7 +645,7 @@ async function evaluateModels(lat, lon) {
       const a = truthMap.get(t); if (!a) return;
       const ft = h.temperature_2m[j], fp = h.precipitation[j];
       if (ft != null && a.temp != null) { errSum += Math.abs(ft - a.temp); n++; }
-      if (fp != null && a.rain != null) { rainN++; if ((fp >= 0.2) === (a.rain >= 0.2)) rainHit++; }
+      if (fp != null && a.rain != null) { rainN++; if ((fp >= WET_MM) === (a.rain >= WET_MM)) rainHit++; }
     });
     if (n > 0) scores.push({ id: MODELS[i].id, name: MODELS[i].name, mae: errSum / n, rainAcc: rainN ? (rainHit / rainN) * 100 : null });
   });
@@ -723,17 +729,18 @@ async function loadWeather(lat, lon, title) {
       });
     }
 
+    // الأيام: كل المقاييس من الهطول بالمليمتر
     const dayGroups = {};
     hours.forEach(h => { const d = h.t.slice(0, 10); (dayGroups[d] = dayGroups[d] || []).push(h); });
     const days = Object.keys(dayGroups).map(d => {
       const g = dayGroups[d];
       const noon = g[Math.min(12, g.length - 1)];
       const precSum = g.reduce((s, h) => s + (h.prec || 0), 0);
-      const wetHours = g.filter(h => (h.prec || 0) >= 0.2).length;
-      const rainPct = precSum < 0.5 ? 0 : Math.min(100, Math.round(wetHours / g.length * 100 + (precSum >= 2 ? 20 : 0)));
+      const wetHours = g.filter(h => (h.prec || 0) >= WET_MM).length;
+      const rainPct = precSum < 0.5 ? 0 : Math.min(100, Math.round(wetHours / g.length * 100));
       return {
         date: d, max: Math.max(...g.map(h => h.tmax)), min: Math.min(...g.map(h => h.tmin)),
-        rain: rainPct, precSum, wetHours, code: displayCode(noon)
+        rain: rainPct, precSum, wetHours, code: displayCode(noon), noonHour: noon
       };
     });
     lastDays = days;
@@ -797,13 +804,15 @@ function buildSceneState(shown, now, night) {
   };
 }
 
+// الحالة المعروضة مرتبطة بالهطول الفعلي بالمليمتر، لا بالاحتمال وحده
 function displayCode(h) {
-  if (isRainCode(h.code) && (h.prec ?? 0) < 0.2) return h.rainShare >= 0.2 ? 2 : 3;
+  if (isRainCode(h.code) && (h.prec ?? 0) < WET_MM) return h.rainShare >= 0.2 ? 2 : 3;
+  if (!isRainCode(h.code) && (h.prec ?? 0) >= WET_MM) return Math.max(h.code, 61);
   return h.code;
 }
 function rainStatus(hours, idx) {
   const next = hours.slice(idx, idx + 12);
-  const wet = next.find(h => (h.prec || 0) >= 0.2);
+  const wet = next.find(h => (h.prec || 0) >= WET_MM);
   if (wet) { const left = next.indexOf(wet); return { icon: "☔", text: left === 0 ? "مطر الآن" : `مطر بعد ${left} س` }; }
   return { icon: "☀️", text: "لا مطر متوقع" };
 }
@@ -817,7 +826,7 @@ function renderHourly(hours, idx) {
       <div class="t">${k === 0 ? "الآن" : (hh % 12 || 12) + (hh >= 12 ? " م" : " ص")}</div>
       <div class="i">${ic}</div>
       <div class="d">${round(h.temp)}°</div>
-      <div class="p">${(h.prec || 0) >= 0.2 ? "💧" + (Math.round(h.prec * 10) / 10) + "مم" : ""}</div>
+      <div class="p">${(h.prec || 0) >= WET_MM ? "💧" + mm(h.prec) + "مم" : ""}</div>
     </div>`;
   }).join("");
   $("hourlyCard").style.display = "block";
@@ -829,7 +838,7 @@ $("hourlyCard").addEventListener("click", e => {
   card.classList.add("sel");
   const h = lastHours[Number(card.dataset.k)];
   const [dd, di] = WMO[displayCode(h)] || ["الطقس", "🌡️"];
-  $("hdetail").textContent = `${di} ${h.t.slice(11, 16)} · ${dd} · ${round(h.temp)}° · الرياح ${round(h.wind)} كم/س · الهطول ${(Math.round((h.prec || 0) * 10) / 10)} مم`;
+  $("hdetail").textContent = `${di} ${h.t.slice(11, 16)} · ${dd} · ${round(h.temp)}° · الرياح ${round(h.wind)} كم/س · الهطول ${mm(h.prec)} مم`;
   buzz(6);
 });
 
@@ -838,7 +847,7 @@ function renderDays(days) {
   $("days").style.display = "flex";
   $("days").innerHTML = days.map((d, i) => {
     const name = i === 0 ? "اليوم" : DAYS[new Date(d.date).getDay()];
-    const icon = d.precSum >= 0.5 ? "🌧️" : (WMO[d.code] || ["", "🌡️"])[1];
+    const icon = d.precSum >= 0.5 ? "🌧️" : displayCode({ code: d.code, prec: 0, rainShare: 0 }) && (WMO[d.code] || ["", "🌡️"])[1];
     return `<div class="day ${i === selDay ? "sel" : ""}" data-i="${i}">
       <div class="n">${name}</div>
       <div class="i">${icon}</div>
@@ -861,13 +870,13 @@ function renderMetrics(now) {
   const day = lastDays ? lastDays[selDay] : null;
   const rainPct = day ? round(day.rain) : round(now.rain);
   const rainInfo = day
-    ? `متوقع ${Math.round(day.precSum * 10) / 10} مم خلال اليوم، و${day.wetHours} ساعة فيها مطر.`
-    : `متوقع ${Math.round((now.prec || 0) * 10) / 10} مم في هذه الساعة.`;
+    ? `متوقع ${mm(day.precSum)} مم خلال اليوم، و${day.wetHours} ساعة فيها مطر (0.2 مم فأكثر).`
+    : `متوقع ${mm(now.prec)} مم في هذه الساعة.`;
   $("metrics").style.display = "block";
   $("metrics").innerHTML = `
     <div class="metric" onclick="this.classList.toggle('open')">
       <div class="mi">🌧️</div>
-      <div class="mt">الأمطار<small>احتمال المطر لليوم المختار</small>
+      <div class="mt">الأمطار<small>نسبة ساعات المطر لليوم المختار</small>
         <div class="more">${rainInfo}</div></div>
       <div class="mv">${rainPct}%</div>
     </div>
@@ -897,14 +906,14 @@ async function enableNotify() {
 }
 function checkRainNotify(hours, idx, title) {
   if (!("Notification" in window) || Notification.permission !== "granted" || !current) return;
-  const soon = hours.slice(idx, idx + 3).find(h => (h.prec || 0) >= 0.2);
+  const soon = hours.slice(idx, idx + 3).find(h => (h.prec || 0) >= WET_MM);
   if (!soon) return;
   const key = `notified_${current.lat}_${current.lon}_${soon.t.slice(0, 13)}`;
   if (localStorage.getItem(key)) return;
   localStorage.setItem(key, "1");
   navigator.serviceWorker.ready.then(reg =>
     reg.showNotification(`☔ مطر متوقع في ${title}`, {
-      body: `متوقع هطول ${soon.prec.toFixed(1)} مم الساعة ${soon.t.slice(11, 16)}.`,
+      body: `متوقع هطول ${mm(soon.prec)} مم الساعة ${soon.t.slice(11, 16)}.`,
       icon: "icon-192.png", tag: "rain", renotify: true
     }));
 }
