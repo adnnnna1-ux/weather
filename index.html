@@ -22,7 +22,7 @@ body {
 .searchbar input { flex: 1; border: none; outline: none; font: inherit; font-size: 1.05rem; background: transparent; color: #202124; }
 .searchbar button { background: none; border: none; font-size: 1.2rem; padding: 4px; cursor: pointer; box-shadow: none; }
 .tools { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.tools button { font: inherit; font-weight: 700; font-size: .9rem; border: 1px solid #dadce0; background: #fff; color: #1a73e8; border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: none; }
+.tools button { font: inherit; font-weight: 700; font-size: .9rem; border: 1px solid #dadce0; background: #fff; color: #1a73e8; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .chip { background: #fff; border: 1px solid #dadce0; border-radius: 999px; padding: 6px 12px; font-size: .92rem; cursor: pointer; display: flex; gap: 6px; align-items: center; }
 .chip b { color: #d93025; }
@@ -52,46 +52,11 @@ body {
 .hr .p { font-size: .75rem; color: #1a73e8; font-weight: 700; }
 .hdetail { font-size: .9rem; color: #3c4043; text-align: center; min-height: 20px; margin-top: 4px; }
 
-/* ---------- المشهد الحي ---------- */
-.scene { position: relative; height: 170px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; perspective: 600px; }
-.scene-sky { position: absolute; inset: 0; transition: background 1.5s ease; }
-.ground { position: absolute; left: -10%; right: -10%; bottom: -20px; height: 70px; border-radius: 50% 50% 0 0; background: radial-gradient(ellipse at 50% 0%, #9be07a, #5fae4a 60%, #3f8f3a); box-shadow: inset 0 8px 16px rgba(255,255,255,.15); }
+/* ---------- المشهد الحي (Three.js) ---------- */
+.scene { position: relative; height: 200px; margin: 10px -18px -14px; overflow: hidden; border-radius: 0 0 28px 28px; background: #8fd0ff; }
+.scene canvas { display: block; width: 100% !important; height: 100% !important; }
+.scene-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #3c4043; font-size: .9rem; }
 
-/* الشمس ثلاثية الأبعاد */
-.sun3d { position: absolute; top: 8px; right: 30px; width: 110px; height: 110px; transform-style: preserve-3d; animation: sunTilt 9s ease-in-out infinite; }
-@keyframes sunTilt { 0%,100% { transform: rotateX(-8deg) rotateY(-10deg); } 50% { transform: rotateX(8deg) rotateY(10deg); } }
-.sun3d .halo { position: absolute; inset: -60px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,170,.75) 0%, rgba(255,220,110,.25) 40%, transparent 68%); animation: haloPulse 5s ease-in-out infinite; }
-@keyframes haloPulse { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.12); opacity: 1; } }
-.sun3d .rays { position: absolute; inset: -46px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,236,150,.85) 0deg 3deg, transparent 3deg 15deg); -webkit-mask: radial-gradient(circle, transparent 42%, #000 46%, #000 62%, transparent 72%); mask: radial-gradient(circle, transparent 42%, #000 46%, #000 62%, transparent 72%); animation: raySpin 36s linear infinite; filter: blur(.4px); }
-@keyframes raySpin { to { transform: rotate(360deg); } }
-.sun3d .ball { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #ffe27a 30%, #ffc233 62%, #f49a12 88%, #d9760a 100%); box-shadow: inset -10px -12px 22px rgba(190,90,0,.35), inset 6px 6px 14px rgba(255,255,255,.55), 0 0 40px 14px rgba(255,200,70,.55); }
-.sun3d .ball::after { content: ""; position: absolute; left: 18%; top: 14%; width: 28%; height: 18%; border-radius: 50%; background: rgba(255,255,255,.7); filter: blur(3px); transform: rotate(-25deg); }
-
-/* القمر والنجوم */
-.moon3d { position: absolute; top: 14px; right: 36px; width: 74px; height: 74px; border-radius: 50%; display: none; background: radial-gradient(circle at 34% 30%, #ffffff, #efe8c8 55%, #c9bd8c 100%); box-shadow: 0 0 30px 10px rgba(220,235,255,.35), inset -6px -8px 14px rgba(120,100,50,.25); }
-.moon3d::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 40%, rgba(150,130,80,.3) 0 6px, transparent 7px), radial-gradient(circle at 62% 62%, rgba(150,130,80,.25) 0 9px, transparent 10px); }
-.star-s { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: tw ease-in-out infinite; }
-@keyframes tw { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
-
-/* السحب */
-.cloud-s { position: absolute; width: 120px; will-change: transform; filter: drop-shadow(0 6px 6px rgba(0,0,0,.08)); }
-.cloud-s svg { width: 100%; height: auto; display: block; }
-
-/* الأشجار ثلاثية الأبعاد */
-.tree3d { position: absolute; bottom: 44px; width: 60px; height: 96px; transform-origin: 50% 100%; }
-.tree3d svg { width: 100%; height: 100%; overflow: visible; }
-.tree-shadow { position: absolute; bottom: 36px; width: 56px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,40,0,.35), transparent 70%); }
-
-/* المطر والبرق والأوراق */
-.rain-s { position: absolute; top: -20px; width: 1.5px; background: linear-gradient(transparent, rgba(190,220,255,.9)); border-radius: 2px; animation: rfall linear infinite; }
-@keyframes rfall { to { transform: translateY(190px); } }
-.leaf-s { position: absolute; top: -10px; font-size: 13px; animation: lfly linear infinite; pointer-events: none; }
-@keyframes lfly { to { transform: translate(120vw, 180px) rotate(540deg); } }
-.bolt-s { position: absolute; top: 0; left: 50%; font-size: 40px; opacity: 0; filter: drop-shadow(0 0 8px #fff); }
-.bolt-s.go { animation: bolt .6s ease-out; }
-@keyframes bolt { 0% { opacity: 0; } 5% { opacity: 1; } 12% { opacity: .2; } 20% { opacity: 1; } 100% { opacity: 0; } }
-
-/* ---------- بطاقات الأيام ---------- */
 .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; }
 .days::-webkit-scrollbar { display: none; }
 .day { flex: 0 0 96px; background: #fff; border: 1px solid #dadce0; border-radius: 18px; padding: 12px 6px; text-align: center; scroll-snap-align: start; cursor: pointer; }
@@ -120,31 +85,9 @@ button { font: inherit; font-weight: 800; border: none; cursor: pointer; }
 #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(140px); background: #202124; color: #fff; padding: 10px 18px; border-radius: 14px; font-weight: 700; transition: transform .3s; z-index: 30; max-width: 90%; text-align: center; }
 #toast.show { transform: translateX(-50%) translateY(0); }
 #ptr { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -80px); background: #1a73e8; color: #fff; border-radius: 999px; padding: 7px 16px; font-weight: 700; opacity: 0; transition: transform .2s, opacity .2s; z-index: 20; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="gTrunk" x1="0" x2="1">
-      <stop offset="0" stop-color="#4a2f18"/><stop offset=".5" stop-color="#8a5a2e"/><stop offset="1" stop-color="#4a2f18"/>
-    </linearGradient>
-    <radialGradient id="gLeaf" cx=".38" cy=".32" r=".75">
-      <stop offset="0" stop-color="#b8f29a"/><stop offset=".45" stop-color="#4fc26a"/><stop offset="1" stop-color="#1e7a3f"/>
-    </radialGradient>
-    <radialGradient id="gLeafDark" cx=".4" cy=".3" r=".8">
-      <stop offset="0" stop-color="#8fdc7a"/><stop offset=".5" stop-color="#2f9c52"/><stop offset="1" stop-color="#14592c"/>
-    </radialGradient>
-    <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8f1"/>
-    </linearGradient>
-    <symbol id="cl" viewBox="0 0 200 100"><path d="M40 80 Q10 80 18 55 Q24 35 52 40 Q62 12 98 22 Q128 6 146 36 Q184 34 182 62 Q184 80 150 80 Z"/></symbol>
-  </defs>
-</svg>
 
 <div class="wrap">
   <div class="searchbar">
@@ -172,6 +115,7 @@ button { font: inherit; font-weight: 800; border: none; cursor: pointer; }
 <div id="ptr">↓ اسحب للتحديث</div>
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 const WMO = {
   0:["صافٍ","☀️"],1:["مشمس جزئياً","🌤️"],2:["غائم جزئياً","⛅"],3:["غائم","☁️"],
@@ -231,154 +175,246 @@ function toast(msg) {
 }
 function buzz(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-/* ---------- المشهد الحي ---------- */
-const scene = { key: "", clouds: [], trees: [], boltTimer: null, windLevel: 0 };
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-function treeSVG(i) {
-  const dark = i % 2 === 1;
-  const crown = dark ? "url(#gLeafDark)" : "url(#gLeaf)";
-  return `<svg viewBox="0 0 60 96">
-    <ellipse cx="30" cy="92" rx="18" ry="4" fill="rgba(0,40,0,.25)"/>
-    <rect x="25" y="52" width="10" height="40" rx="3" fill="url(#gTrunk)"/>
-    <path d="M30 60 L22 48 M30 66 L38 54" stroke="#5a3a1e" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="30" cy="34" r="22" fill="${crown}"/>
-    <circle cx="20" cy="46" r="15" fill="${crown}"/>
-    <circle cx="40" cy="46" r="15" fill="${crown}"/>
-    <circle cx="30" cy="22" r="14" fill="${crown}"/>
-    <ellipse cx="24" cy="22" rx="7" ry="4" fill="rgba(255,255,255,.35)"/>
-    <ellipse cx="34" cy="36" rx="4" ry="2.5" fill="rgba(255,255,255,.2)"/>
-    <path d="M10 56 Q30 68 50 56" fill="none" stroke="rgba(0,60,20,.18)" stroke-width="6"/>
-  </svg>`;
-}
-
-function buildScene(s) {
-  const key = [s.kind, s.thunder, s.cloudCount, s.cloudColor].join("|");
-  if (key === scene.key) return;
-  scene.key = key;
+/* ---------- المشهد ثلاثي الأبعاد (Three.js) ---------- */
+const S3 = { ok: false };
+function initScene3D() {
+  if (!window.THREE) { S3.ok = false; return; }
   const host = $("sceneHost");
-  host.innerHTML = "";
+  const w = host.clientWidth || 360, h = host.clientHeight || 200;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = false;
+  host.appendChild(renderer.domElement);
 
-  const sky = document.createElement("div"); sky.className = "scene-sky"; sky.style.background = s.sky; host.appendChild(sky);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 500);
+  camera.position.set(0, 6, 60);
+  camera.lookAt(0, 6, 0);
 
-  if (s.sun) {
-    host.insertAdjacentHTML("beforeend", `<div class="sun3d"><div class="halo"></div><div class="rays"></div><div class="ball"></div></div>`);
+  // الإضاءة
+  const hemi = new THREE.HemisphereLight(0xdff3ff, 0x4a7a2a, 0.9);
+  scene.add(hemi);
+  const sunLight = new THREE.DirectionalLight(0xfff1c4, 1.1);
+  sunLight.position.set(-30, 40, 30);
+  scene.add(sunLight);
+
+  // الأرض (سهل مع تموجات)
+  const groundGeo = new THREE.PlaneGeometry(260, 80, 40, 12);
+  const pos = groundGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const z = Math.sin(x * 0.06) * 1.2 + Math.cos(y * 0.1) * 0.8 + (y > 0 ? 0 : 0);
+    pos.setZ(i, z);
   }
-  if (s.night) {
-    host.insertAdjacentHTML("beforeend", `<div class="moon3d"></div>`);
-    for (let i = 0; i < 26; i++) {
-      const st = document.createElement("span"); st.className = "star-s";
-      st.style.left = rnd(0, 100) + "%"; st.style.top = rnd(0, 70) + "%";
-      st.style.animationDuration = rnd(2, 5) + "s"; st.style.animationDelay = -rnd(0, 5) + "s";
-      host.appendChild(st);
-    }
-  }
+  groundGeo.computeVertexNormals();
+  const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ color: 0x5fae4a }));
+  ground.rotation.x = -Math.PI / 2 + 0.25;
+  ground.position.set(0, -10, -5);
+  scene.add(ground);
 
-  scene.clouds = [];
-  for (let i = 0; i < s.cloudCount; i++) {
-    const c = document.createElement("div");
-    c.className = "cloud-s";
-    c.innerHTML = `<svg viewBox="0 0 200 100"><use href="#cl" fill="${s.cloudColor}"/></svg>`;
-    c.style.top = (6 + rnd(0, 48)) + "px";
-    c.style.opacity = (0.6 + rnd(0, .35)).toFixed(2);
-    c.style.transform = `scale(${(0.7 + rnd(0, .6)).toFixed(2)})`;
-    c.dataset.spd = (0.5 + rnd(0, 1)).toFixed(2);
-    c.dataset.x = rnd(-120, 360).toFixed(1);
-    host.appendChild(c);
-    scene.clouds.push(c);
-  }
+  // البحيرة
+  const lake = new THREE.Mesh(
+    new THREE.CircleGeometry(12, 32),
+    new THREE.MeshPhongMaterial({ color: 0x4fb3e8, shininess: 90, transparent: true, opacity: .9 })
+  );
+  lake.rotation.x = -Math.PI / 2;
+  lake.scale.set(1.8, 1, 1);
+  lake.position.set(14, -9.4, 8);
+  scene.add(lake);
 
-  scene.trees = [];
-  [30, 120, 225, 330, 420].forEach((x, i) => {
-    const wrap = document.createElement("div");
-    wrap.className = "tree3d";
-    wrap.style.left = (x - 30) + "px";
-    wrap.style.transform = "rotate(0deg)";
-    wrap.innerHTML = treeSVG(i);
-    const sh = document.createElement("div"); sh.className = "tree-shadow"; sh.style.left = (x - 28) + "px";
-    host.appendChild(sh);
-    host.appendChild(wrap);
-    scene.trees.push(wrap);
+  // الأشجار ثلاثية الأبعاد
+  const trees = [];
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x7a5230 });
+  const leafMat = new THREE.MeshLambertMaterial({ color: 0x3fbf62 });
+  const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x2a9a50 });
+  [[-34, 2, 0], [-22, 4, -4], [-10, 1, 2], [20, 3, -2], [32, 1, 2], [-44, 5, -6]].forEach(([x, z, k], i) => {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 6, 8), trunkMat);
+    trunk.position.y = 3;
+    g.add(trunk);
+    const crown1 = new THREE.Mesh(new THREE.IcosahedronGeometry(4.2, 1), i % 2 ? leafMat2 : leafMat);
+    crown1.position.y = 8.5;
+    g.add(crown1);
+    const crown2 = new THREE.Mesh(new THREE.IcosahedronGeometry(3, 1), i % 2 ? leafMat : leafMat2);
+    crown2.position.set(1.8, 10.5, 0.6);
+    g.add(crown2);
+    g.position.set(x, -9 + k * 0.1, z - 10);
+    g.userData.phase = i * 1.3;
+    scene.add(g);
+    trees.push(g);
   });
-  host.insertAdjacentHTML("beforeend", `<div class="ground"></div>`);
 
-  if (s.rain) startRain(host, s.intensity); else stopRain(host);
-  if (s.thunder) startBolt(host); else stopBolt();
-  if (s.wind > .3) startLeaves(host, s.wind); else stopLeaves(host);
-}
+  // الشمس: كرة متوهجة + هالة + أشعة
+  const sun = new THREE.Group();
+  const sunBall = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+  sun.add(sunBall);
+  const glowTex = makeGlowTexture();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.scale.set(34, 34, 1);
+  sun.add(glow);
+  sun.position.set(22, 22, -30);
+  scene.add(sun);
 
-function startRain(host, intensity) {
-  stopRain(host);
-  const n = Math.round(30 + intensity * 90);
-  for (let i = 0; i < n; i++) {
-    const d = document.createElement("span"); d.className = "rain-s";
-    d.style.left = rnd(0, 100) + "%";
-    d.style.height = rnd(8, 16) + "px";
-    d.style.animationDuration = (rnd(.5, .9) / (0.6 + intensity * .6)) + "s";
-    d.style.animationDelay = -rnd(0, 1.5) + "s";
-    host.appendChild(d);
+  // القمر
+  const moon = new THREE.Group();
+  const moonBall = new THREE.Mesh(new THREE.SphereGeometry(4, 32, 32), new THREE.MeshBasicMaterial({ color: 0xf4efd6 }));
+  moon.add(moonBall);
+  const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xcfe2ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  moonGlow.scale.set(22, 22, 1);
+  moon.add(moonGlow);
+  moon.position.set(18, 22, -30);
+  moon.visible = false;
+  scene.add(moon);
+
+  // النجوم
+  const starGeo = new THREE.BufferGeometry();
+  const sv = [];
+  for (let i = 0; i < 180; i++) sv.push(rnd(-90, 90), rnd(6, 45), rnd(-120, -40));
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sv, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.6, transparent: true, opacity: 0 }));
+  scene.add(stars);
+
+  // السحب الحجمية (طبقات من كرات ناعمة)
+  const cloudGroup = new THREE.Group();
+  const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .92 });
+  const clouds = [];
+  for (let c = 0; c < 6; c++) {
+    const cg = new THREE.Group();
+    const n = 5 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(rnd(2.5, 4.2), 16, 12), cloudMat);
+      s.position.set(k * 3.2 - n * 1.6 + rnd(-.6, .6), rnd(-.4, 1.2) + (k % 2) * .6, rnd(-1, 1));
+      cg.add(s);
+    }
+    cg.position.set(rnd(-60, 60), rnd(12, 24), rnd(-40, -10));
+    cg.userData.spd = rnd(0.6, 1.4);
+    cloudGroup.add(cg);
+    clouds.push(cg);
   }
-}
-function stopRain(host) { host.querySelectorAll(".rain-s").forEach(e => e.remove()); }
-function startBolt(host) {
-  stopBolt();
-  const b = document.createElement("div"); b.className = "bolt-s"; b.textContent = "⚡"; host.appendChild(b);
-  scene.boltTimer = setInterval(() => { if (!reduceMotion) { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); } }, 4000 + Math.random() * 5000);
-}
-function stopBolt() { clearInterval(scene.boltTimer); document.querySelectorAll(".bolt-s").forEach(e => e.remove()); }
-function startLeaves(host, wind) {
-  stopLeaves(host);
-  const n = Math.round(4 + wind * 8);
-  for (let i = 0; i < n; i++) {
-    const l = document.createElement("span"); l.className = "leaf-s";
-    l.textContent = ["🍃", "🍂"][i % 2];
-    l.style.left = rnd(-10, 40) + "%";
-    l.style.animationDuration = (rnd(4, 7) / (0.6 + wind)) + "s";
-    l.style.animationDelay = -rnd(0, 6) + "s";
-    host.appendChild(l);
-  }
-}
-function stopLeaves(host) { host.querySelectorAll(".leaf-s").forEach(e => e.remove()); }
+  scene.add(cloudGroup);
 
-// حركة السحب والأشجار تتناسب مع الرياح الفعلية
-let lastT = 0, windTarget = 0;
-function animate(t) {
-  const dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
-  scene.windLevel += (windTarget - scene.windLevel) * Math.min(1, dt * .8);
-  const sp = scene.windLevel;
-  if (!reduceMotion) {
-    scene.clouds.forEach(c => {
-      let x = parseFloat(c.dataset.x) + dt * (14 + sp * 60) * parseFloat(c.dataset.spd);
-      if (x > 360) x = -140;
-      c.dataset.x = x;
-      c.style.translate = `${x.toFixed(1)}px 0`;
-    });
-    const amp = 1.2 + sp * 8;
-    scene.trees.forEach((tr, i) => {
-      tr.style.transform = `rotate(${(Math.sin(t / (1500 - sp * 800) + i * 1.1) * amp).toFixed(2)}deg)`;
-    });
+  // المطر (خطوط)
+  const rainGeo = new THREE.BufferGeometry();
+  const RN = 400, rp = new Float32Array(RN * 6), rv = new Float32Array(RN);
+  for (let i = 0; i < RN; i++) {
+    const x = rnd(-60, 60), y = rnd(-10, 30), z = rnd(-30, 20);
+    rp.set([x, y, z, x - 0.4, y + 2.2, z], i * 6);
+    rv[i] = rnd(0.6, 1.2);
   }
-  requestAnimationFrame(animate);
-}
-requestAnimationFrame(animate);
+  rainGeo.setAttribute("position", new THREE.BufferAttribute(rp, 3));
+  const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0 }));
+  scene.add(rain);
 
-/* ---------- صوت المطر الاختياري ---------- */
-function startSound() {
-  if (audioNode) return;
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.25;
-  const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
-  const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
-  src.connect(lp).connect(audioCtx.destination); src.start(); audioNode = src;
+  // البرق
+  const flash = new THREE.PointLight(0xdfeaff, 0, 200);
+  flash.position.set(0, 25, -10);
+  scene.add(flash);
+
+  S3.ok = true;
+  S3.renderer = renderer; S3.scene = scene; S3.camera = camera;
+  S3.sun = sun; S3.moon = moon; S3.stars = stars; S3.clouds = clouds; S3.trees = trees;
+  S3.rain = rain; S3.rainV = rv; S3.flash = flash; S3.sunLight = sunLight; S3.hemi = hemi;
+  S3.target = { sun: 0, rain: 0, night: 0, wind: 0, clouds: 0.5, thunder: false };
+  S3.state = { sun: 0, rain: 0, night: 0, wind: 0, clouds: 0.5 };
+  S3.w = w; S3.h = h;
+  S3.lastT = 0; S3.nextFlash = 0;
+  requestAnimationFrame(loop3D);
 }
-function stopSound() { if (audioNode) { audioNode.stop(); audioNode = null; } }
-function toggleSound() {
-  soundOn = !soundOn;
-  if (!soundOn) stopSound();
-  $("soundBtn").textContent = soundOn ? "🎧 الصوت مفعّل" : "🎧 صوت المطر";
-  toast(soundOn ? "🎧 يعمل أثناء المطر" : "🎧 تم إيقاف الصوت");
+
+function makeGlowTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, "rgba(255,255,255,1)");
+  grd.addColorStop(.25, "rgba(255,255,255,.55)");
+  grd.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
 }
+
+function resize3D() {
+  if (!S3.ok) return;
+  const host = $("sceneHost"); if (!host) return;
+  const w = host.clientWidth, h = host.clientHeight;
+  if (!w || !h || (w === S3.w && h === S3.h)) return;
+  S3.w = w; S3.h = h;
+  S3.renderer.setSize(w, h, false);
+  S3.camera.aspect = w / h; S3.camera.updateProjectionMatrix();
+}
+
+function loop3D(t) {
+  if (!S3.ok) return;
+  if (!$("sceneHost")) { requestAnimationFrame(loop3D); return; }
+  if (document.hidden) { S3.lastT = t; requestAnimationFrame(loop3D); return; }
+  const dt = Math.min(0.05, (t - S3.lastT) / 1000 || 0.016); S3.lastT = t;
+  resize3D();
+  const st = S3.state, tg = S3.target;
+  const k = Math.min(1, dt * 1.5);
+  for (const key of ["sun", "rain", "night", "wind", "clouds"]) st[key] += (tg[key] - st[key]) * k;
+
+  const wind = st.wind;
+  // الشمس والليل
+  S3.sun.visible = st.night < .5 && st.sun > .02;
+  S3.sun.scale.setScalar(0.6 + st.sun * .4);
+  S3.sunLight.intensity = 0.4 + (1 - st.night) * 0.9 * (1 - st.rain * .6);
+  S3.hemi.intensity = 0.4 + (1 - st.night) * 0.6 - st.rain * .15;
+  S3.hemi.color.setHex(st.night > .5 ? 0x2a3f7a : 0xdff3ff);
+  S3.moon.visible = st.night > .5;
+  S3.stars.material.opacity = st.night * .9;
+  S3.renderer.setClearColor(st.night > .5 ? 0x060d24 : st.rain > .5 ? 0x4b5f78 : 0x8fd0ff, 1);
+  S3.ground.material.color.setHex(st.night > .5 ? 0x1c3d2a : st.rain > .5 ? 0x3f7a3a : 0x5fae4a);
+
+  // السحب: السرعة تتناسب مع الرياح، والكثافة مع تغطية السماء
+  S3.clouds.forEach((c, i) => {
+    c.position.x += dt * (2 + wind * 14) * c.userData.spd;
+    if (c.position.x > 70) c.position.x = -70;
+    c.visible = i / S3.clouds.length < st.clouds + .2;
+    c.children.forEach(m => m.material.color.setHex(st.rain > .5 ? 0x5a6a80 : st.night > .5 ? 0x4a5a78 : 0xffffff));
+  });
+
+  // الأشجار: تتمايل حسب الرياح
+  const tt = t / 1000;
+  S3.trees.forEach(g => {
+    const a = Math.sin(tt * (1.2 + wind * 2) + g.userData.phase) * (0.03 + wind * 0.12);
+    g.rotation.z = a;
+  });
+
+  // المطر
+  S3.rain.material.opacity = st.rain * .7;
+  if (st.rain > .02) {
+    const arr = S3.rain.geometry.attributes.position.array;
+    for (let i = 0; i < RAIN_COUNT(); i++) {
+      const sp = (12 + st.rain * 14) * S3.rainV[i] * dt;
+      const dx = (2 + wind * 10) * dt;
+      arr[i * 6 + 1] -= sp; arr[i * 6 + 4] -= sp;
+      arr[i * 6] += dx; arr[i * 6 + 3] += dx;
+      if (arr[i * 6 + 1] < -12) {
+        const x = rnd(-60, 60), y = rnd(24, 32), z = rnd(-30, 20);
+        arr[i * 6] = x; arr[i * 6 + 1] = y; arr[i * 6 + 2] = z;
+        arr[i * 6 + 3] = x - 0.4; arr[i * 6 + 4] = y + 2.2; arr[i * 6 + 5] = z;
+      }
+    }
+    S3.rain.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // البرق
+  if (S3.target.thunder && t > S3.nextFlash) {
+    S3.flash.intensity = 6;
+    S3.nextFlash = t + 4000 + Math.random() * 6000;
+  }
+  S3.flash.intensity *= 0.85;
+
+  // كاميرا خفيفة تتحرك مع الوقت
+  S3.camera.position.x = Math.sin(tt * .15) * 2;
+  S3.camera.lookAt(0, 6, 0);
+
+  S3.renderer.render(S3.scene, S3.camera);
+  requestAnimationFrame(loop3D);
+}
+function RAIN_COUNT() { return 400; }
 
 /* ---------- الحفظ ---------- */
 function getPlaces() { return JSON.parse(localStorage.getItem("places") || "[]"); }
@@ -452,6 +488,24 @@ $("saveBtn").addEventListener("click", savePlace);
 $("soundBtn").addEventListener("click", toggleSound);
 $("notifyBtn").addEventListener("click", enableNotify);
 $("detailsBtn").addEventListener("click", () => { const d = $("details"); d.style.display = d.style.display === "block" ? "none" : "block"; });
+
+/* ---------- صوت المطر الاختياري ---------- */
+function startSound() {
+  if (audioNode) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.25;
+  const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+  src.connect(lp).connect(audioCtx.destination); src.start(); audioNode = src;
+}
+function stopSound() { if (audioNode) { audioNode.stop(); audioNode = null; } }
+function toggleSound() {
+  soundOn = !soundOn;
+  if (!soundOn) stopSound();
+  $("soundBtn").textContent = soundOn ? "🎧 الصوت مفعّل" : "🎧 صوت المطر";
+  toast(soundOn ? "🎧 يعمل أثناء المطر" : "🎧 تم إيقاف الصوت");
+}
 
 /* ---------- قياس دقة النماذج ---------- */
 function dayStr(offset) {
@@ -583,7 +637,7 @@ async function loadWeather(lat, lon, title) {
     const hr = new Date(now.t).getHours();
     const night = hr >= 19 || hr < 5;
     const st = buildSceneState(shown, now, night);
-    windTarget = st.wind;
+    setTarget3D(st);
 
     const [conf, cls] = confidence(now.spread);
     const [desc, icon] = WMO[shown] || ["غير معروف", "🌡️"];
@@ -604,8 +658,9 @@ async function loadWeather(lat, lon, title) {
       <div style="font-size:.92rem;color:#3c4043;margin-top:8px">${rs.icon} ${rs.text} · ${trendText(hours, idx)}</div>
       <div class="scene"><div id="sceneHost" style="position:absolute;inset:0"></div></div>`;
 
-    scene.key = "";
-    buildScene(st);
+    if (!S3.ok && window.THREE) initScene3D();
+    if (!window.THREE) $("sceneHost").innerHTML = `<div class="scene-fallback">المشهد ثلاثي الأبعاد يحتاج اتصالاً بالإنترنت</div>`;
+    if (S3.ok) { const host = $("sceneHost"); if (!host.contains(S3.renderer.domElement)) host.appendChild(S3.renderer.domElement); }
 
     renderHourly(hours, idx);
     renderDays(days);
@@ -619,6 +674,17 @@ async function loadWeather(lat, lon, title) {
   }
 }
 
+function setTarget3D(st) {
+  S3.target = {
+    sun: st.sun ? 1 : 0,
+    rain: st.rain ? clamp(0.3 + st.intensity, 0, 1) : 0,
+    night: st.night ? 1 : 0,
+    wind: st.wind,
+    clouds: st.cover,
+    thunder: st.thunder
+  };
+}
+
 function trendText(hours, idx) {
   const later = hours[Math.min(idx + 6, hours.length - 1)];
   const diff = later.temp - hours[idx].temp;
@@ -630,21 +696,10 @@ function trendText(hours, idx) {
 function buildSceneState(shown, now, night) {
   const rain = isRainCode(shown);
   const cover = rain ? .95 : ({ 0: .05, 1: .2, 2: .5, 3: .9, 45: .85, 48: .85 }[shown] ?? .6);
-  const hr = new Date(now.t).getHours();
-  const dawn = hr >= 5 && hr < 7, dusk = hr >= 17 && hr < 19;
-  let sky;
-  if (night) sky = rain ? "linear-gradient(#0b1424,#1d2c44)" : "linear-gradient(#050b1f,#15306a)";
-  else if (rain) sky = "linear-gradient(#56697f,#8fa3b5)";
-  else if (cover >= .7) sky = "linear-gradient(#9aaebb,#c8d5df)";
-  else if (dawn || dusk) sky = "linear-gradient(#5d7fc4,#ffc89a)";
-  else sky = "linear-gradient(#5fb0ff,#bfe6ff)";
   return {
-    kind: rain ? "rain" : night ? "night" : cover >= .7 ? "cloudy" : "day",
-    sky, night, rain,
+    night, rain, cover,
     sun: !night && !rain && cover < .8,
     thunder: shown >= 95 && shown <= 99,
-    cloudCount: Math.max(2, Math.round(2 + cover * 4)),
-    cloudColor: night ? "#2b3a5c" : rain ? "#3e4e66" : cover >= .7 ? "#e8eef4" : "#ffffff",
     intensity: rain ? Math.max(.3, now.rainShare) : 0,
     wind: clamp(((now.wind || 0) - 5) / 35, 0, 1)
   };
@@ -726,7 +781,7 @@ function renderMetrics(now) {
     <div class="metric" onclick="this.classList.toggle('open')">
       <div class="mi">💨</div>
       <div class="mt">الرياح<small>سرعة الرياح الآن</small>
-        <div class="more">تتحرك الأشجار والسحب حسب هذه القيمة، وتظهر الأوراق عند الرياح القوية.</div></div>
+        <div class="more">تتحرك الأشجار والسحب حسب هذه القيمة.</div></div>
       <div class="mv">${round(now.wind)} كم/س</div>
     </div>
     <div class="metric" onclick="this.classList.toggle('open')">
