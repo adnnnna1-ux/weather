@@ -153,7 +153,7 @@ const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","
 const EVAL_TTL = 6 * 3600 * 1000;
 const REFRESH_EVERY = 15 * 60 * 1000;
 const WET_MM = 0.2;
-const BG = { sunny: "sunny.jpg", cloudy: "cloudy.jpg", rain: "rain.jpg", night: "night.jpg" };
+const BG = { sunny: "sunny.jpg?v=3", cloudy: "cloudy.jpg?v=3", rain: "rain.jpg?v=3", night: "night.jpg?v=3" };
 
 const $ = id => document.getElementById(id);
 let current = null, found = [], lastHours = null, lastDays = null, selDay = 0, soundOn = false, audioNode = null, audioCtx = null;
@@ -193,7 +193,6 @@ function toast(msg) {
 function buzz(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
 /* ---------- المشهد: صورة خلفية + طبقات متحركة ---------- */
-// الحالة المعروضة: night / rain / cloudy / sunny
 function sceneKind(s) {
   if (s.rain) return "rain";
   if (s.night) return "night";
@@ -206,8 +205,8 @@ function renderScene(st) {
   if (!host) return;
   const kind = sceneKind(st);
   const img = BG[kind];
-  // صورة الخلفية، مع تدرج احتياطي إن لم تُرفع الصورة بعد
-  let html = `<div class="scene-bg" id="sceneBg" style="background-image:url('${img}'), linear-gradient(${kind === "night" ? "#050b1f,#15306a" : kind === "rain" ? "#56697f,#8fa3b5" : "#4f9dff,#cfeaff"})"></div>`;
+  const fallback = kind === "night" ? "#050b1f,#15306a" : kind === "rain" ? "#56697f,#8fa3b5" : "#4f9dff,#cfeaff";
+  let html = `<div class="scene-bg" style="background-image:url('${img}'), linear-gradient(${fallback})"></div>`;
   html += `<div class="scene-fx">`;
   if (kind === "sunny") html += `<div class="sunglow"></div>`;
   if (kind === "night") {
