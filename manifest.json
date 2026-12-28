@@ -1,10 +1,10 @@
 {
-  "name": "الطقس",
+  "name": "الطقس المباشر",
   "short_name": "الطقس",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#4facfe",
-  "theme_color": "#4facfe",
+  "background_color": "#f4f6f9",
+  "theme_color": "#4f9dff",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
